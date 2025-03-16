@@ -82,16 +82,20 @@ export const isAuthenticatedJWT = (req, res, next) => {
 export const isAuthenticatedGoogle = (req, res, next) => {
   passport.authenticate("google", { session: false }, (err, user, info) => {
     if (err) {
+      console.error("Authentication Error:", err);
       return res.status(500).json({
         status: "error",
         message: "Internal server error",
+        error: err.message,
       });
     }
 
     if (!user) {
+      console.error("Authentication Failed:", info);
       return res.status(401).json({
         status: "error",
         message: "Unauthorized - Please login with Google",
+        details: info,
       });
     }
 

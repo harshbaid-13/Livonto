@@ -11,7 +11,7 @@ passport.use(
     {
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: process.env.GOOGLE_CALLBACK_URL || "/google/callback",
+      callbackURL: process.env.GOOGLE_CALLBACK_URL,
       scope: ["profile", "email"],
       proxy: true,
     },
@@ -52,6 +52,7 @@ passport.use(
 
         done(null, user);
       } catch (err) {
+        console.error("Error in Google Strategy:", err);
         done(err, null);
       }
     }
