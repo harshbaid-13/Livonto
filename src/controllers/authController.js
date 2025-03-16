@@ -12,7 +12,7 @@ const googleAuthCallback = (req, res) => {
   const token = jwt.sign({ id: req.user.id }, process.env.JWT_SECRET, {
     expiresIn: "1h",
   });
-  res.redirect(`http://localhost:3000/auth/callback?token=${token}`);
+  res.redirect(`${process.env.PUBLIC_URL}/auth/callback?token=${token}`);
 };
 
 // TODO: blocking if failed to login multiple times

@@ -12,7 +12,10 @@ router.get(
 );
 router.get(
   "/google/callback",
-  passport.authenticate("google", { session: false }),
+  passport.authenticate("google", {
+    session: false,
+    failureRedirect: "/",
+  }),
   authController.googleAuthCallback
 );
 
