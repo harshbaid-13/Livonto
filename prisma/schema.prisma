@@ -66,6 +66,11 @@ enum visit_status {
   DELAYED
 }
 
+enum property_image_type {
+  IMAGE
+  VIDEO
+}
+
 model User {
   id             String   @id @default(uuid())
   name           String?
@@ -161,7 +166,8 @@ model PropertyImage {
   title          String?
   tag            String? 
   description    String?
-
+  type           property_image_type
+  order          Int
   property       Property  @relation(fields: [propertyId], references: [id])
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

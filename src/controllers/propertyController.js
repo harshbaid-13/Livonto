@@ -151,6 +151,8 @@ const createProperty = async (req, res) => {
                 url: image.url,
                 title: image.title,
                 tag: image.tag,
+                order: image.order,
+                type: image.type,
                 description: image.description,
               })) || [],
           },
@@ -309,7 +311,11 @@ const getAllProperties = async (req, res) => {
       where,
       include: {
         rooms: true,
-        images: true,
+        images: {
+          orderBy: {
+            order: "asc",
+          },
+        },
         owner: {
           select: {
             id: true,
@@ -376,7 +382,11 @@ const getPropertyById = async (req, res) => {
       where: { id },
       include: {
         rooms: true,
-        images: true,
+        images: {
+          orderBy: {
+            order: "asc",
+          },
+        },
         visits: true,
         bookings: true,
         owner: {
@@ -593,6 +603,8 @@ const updateProperty = async (req, res) => {
                   url: image.url,
                   title: image.title,
                   tag: image.tag,
+                  order: image.order,
+                  type: image.type,
                   description: image.description,
                 })),
               }
@@ -949,12 +961,12 @@ const deleteRoom = async (req, res) => {
 /**
  * @desc Update property image details
  * @route PATCH /api/properties/images/:imageId
- * @access Private (ADMIN and PROPERTY_OWNER)
+ * @access Private (ADMIN)
  */
 const updatePropertyImage = async (req, res) => {
   try {
     const { imageId } = req.params;
-    const { title, tag, description } = req.body;
+    const { title, tag, description, order, type } = req.body;
 
     // Check if image exists
     const existingImage = await prisma.propertyImage.findUnique({
@@ -965,10 +977,23 @@ const updatePropertyImage = async (req, res) => {
     });
 
     if (!existingImage) {
-      return res.status(404).json({
-        status: "error",
-        message: "Property image not found",
+      const propertyImage = await prisma.propertyImage.create({
+        data: {
+          id: imageId,
+          title: title || "",
+          tag: tag || "",
+          description: description || "",
+          order,
+          type,
+        },
       });
+
+      if (!propertyImage) {
+        return res.status(500).json({
+          status: "error",
+          message: "Failed to create property image",
+        });
+      }
     }
 
     // Update image details
@@ -978,6 +1003,8 @@ const updatePropertyImage = async (req, res) => {
         title,
         tag,
         description,
+        order,
+        type,
       },
     });
 
@@ -998,7 +1025,7 @@ const updatePropertyImage = async (req, res) => {
 /**
  * @desc Delete property image
  * @route DELETE /api/properties/images/:imageId
- * @access Private (ADMIN and PROPERTY_OWNER)
+ * @access Private (ADMIN)
  */
 const deletePropertyImage = async (req, res) => {
   try {
@@ -1044,7 +1071,28 @@ const deletePropertyImage = async (req, res) => {
   }
 };
 
-// write a new controller to get all the cities from all the properties
+/**
+ * @desc Delete property image from cloudinary using publicId only
+ * @route DELETE /api/properties/images/:publicId
+ * @access Private (ADMIN)
+ */
+const deletePropertyImageFromCloudinary = async (req, res) => {
+  try {
+    const { publicId } = req.params;
+    await cloudinary.v2.uploader.destroy(publicId);
+    return res.status(200).json({
+      status: "success",
+      message: "Property image deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error in deletePropertyImageFromCloudinary:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error deleting property image from cloudinary",
+    });
+  }
+};
+
 /*
  * @desc Get all the cities from all the properties
  * @route GET /api/properties/cities
@@ -1063,6 +1111,206 @@ const getAllCities = async (req, res) => {
   });
 };
 
+/**
+ * @desc Add images to an existing property
+ * @route POST /api/properties/:propertyId/images
+ * @access Private (ADMIN only)
+ */
+const addPropertyImages = async (req, res) => {
+  try {
+    const { propertyId } = req.params;
+    const { images } = req.body;
+    console.log(images);
+    if (!images || !Array.isArray(images) || images.length === 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "Images array is required and cannot be empty",
+      });
+    }
+
+    // Check if property exists
+    const property = await prisma.property.findUnique({
+      where: { id: propertyId },
+    });
+
+    if (!property) {
+      return res.status(404).json({
+        status: "error",
+        message: "Property not found",
+      });
+    }
+
+    // Add images to the property
+    const createdImages = await prisma.propertyImage.createMany({
+      data: images.map((image) => ({
+        propertyId,
+        url: image.url,
+        title: image.title || "",
+        tag: image.tag || "",
+        order: image.order,
+        type: image.type,
+        description: image.description || "",
+      })),
+    });
+
+    // Get the newly created images
+    const newImages = await prisma.propertyImage.findMany({
+      where: { propertyId },
+      orderBy: { order: "asc" },
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "Images added successfully",
+      data: {
+        count: createdImages.count,
+        images: newImages,
+      },
+    });
+  } catch (error) {
+    console.error("Error in addPropertyImages:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error adding images to property",
+    });
+  }
+};
+
+/**
+ * @desc Add rooms to an existing property
+ * @route POST /api/properties/:propertyId/rooms
+ * @access Private (ADMIN/PROPERTY_OWNER only)
+ */
+const addPropertyRooms = async (req, res) => {
+  try {
+    const { propertyId } = req.params;
+    const { rooms } = req.body;
+
+    if (!rooms || !Array.isArray(rooms) || rooms.length === 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "Rooms array is required and cannot be empty",
+      });
+    }
+
+    // Check if property exists
+    const property = await prisma.property.findUnique({
+      where: { id: propertyId },
+    });
+
+    if (!property) {
+      return res.status(404).json({
+        status: "error",
+        message: "Property not found",
+      });
+    }
+
+    // Validate room data - check if available rooms exceed total rooms
+    let hasAvailableRoomsGreaterThanRooms = false;
+    rooms.forEach((room) => {
+      if (Number(room.numberOfAvailableRooms) > Number(room.numberOfRooms)) {
+        hasAvailableRoomsGreaterThanRooms = true;
+      }
+    });
+
+    if (hasAvailableRoomsGreaterThanRooms) {
+      return res.status(400).json({
+        status: "error",
+        message:
+          "Number of available rooms cannot be greater than total number of rooms",
+      });
+    }
+
+    // Calculate additional beds
+    const additionalTotalBeds = rooms.reduce(
+      (sum, room) =>
+        sum +
+        (room.occupancyType === occupancy_type.SINGLE
+          ? 1
+          : room.occupancyType === occupancy_type.DOUBLE
+            ? 2
+            : room.occupancyType === occupancy_type.TRIPLE
+              ? 3
+              : Number(room.numberOfBeds)) *
+          Number(room.numberOfRooms),
+      0
+    );
+
+    const additionalAvailableBeds = rooms.reduce(
+      (sum, room) =>
+        sum +
+        (room.occupancyType === occupancy_type.SINGLE
+          ? 1
+          : room.occupancyType === occupancy_type.DOUBLE
+            ? 2
+            : room.occupancyType === occupancy_type.TRIPLE
+              ? 3
+              : Number(room.numberOfBeds)) *
+          Number(room.numberOfAvailableRooms),
+      0
+    );
+
+    // Add rooms and update property in a transaction
+    const result = await prisma.$transaction(async (prisma) => {
+      // Create the rooms
+      const createdRooms = await Promise.all(
+        rooms.map((room) =>
+          prisma.room.create({
+            data: {
+              propertyId,
+              occupancyType: room.occupancyType,
+              numberOfBeds:
+                room.occupancyType === occupancy_type.SINGLE
+                  ? 1
+                  : room.occupancyType === occupancy_type.DOUBLE
+                    ? 2
+                    : room.occupancyType === occupancy_type.TRIPLE
+                      ? 3
+                      : Number(room.numberOfBeds),
+              rent: Number(room.rent),
+              roomDimension: room.roomDimension,
+              numberOfRooms: Number(room.numberOfRooms),
+              numberOfAvailableRooms: Number(room.numberOfAvailableRooms),
+              roomAmenities: room.roomAmenities || [],
+            },
+          })
+        )
+      );
+
+      // Update property totals
+      const updatedProperty = await prisma.property.update({
+        where: { id: propertyId },
+        data: {
+          totalBeds: (property.totalBeds || 0) + additionalTotalBeds,
+          totalAvailableBeds:
+            (property.totalAvailableBeds || 0) + additionalAvailableBeds,
+        },
+      });
+
+      return {
+        rooms: createdRooms,
+        property: {
+          id: updatedProperty.id,
+          totalBeds: updatedProperty.totalBeds,
+          totalAvailableBeds: updatedProperty.totalAvailableBeds,
+        },
+      };
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "Rooms added successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error("Error in addPropertyRooms:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error adding rooms to property",
+    });
+  }
+};
+
 export default {
   createProperty,
   getAllProperties,
@@ -1074,5 +1322,8 @@ export default {
   deleteRoom,
   updatePropertyImage,
   deletePropertyImage,
+  deletePropertyImageFromCloudinary,
   getAllCities,
+  addPropertyImages,
+  addPropertyRooms,
 };
