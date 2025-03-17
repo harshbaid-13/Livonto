@@ -74,6 +74,13 @@ const visit_status = {
 
 Object.freeze(visit_status)
 
+const property_image_type = {
+  IMAGE: "IMAGE",
+  VIDEO: "VIDEO",
+}
+
+Object.freeze(property_image_type)
+
 export {
   user_role,
   property_availability,
@@ -83,4 +90,5 @@ export {
   occupancy_type,
   booking_status,
   visit_status,
+  property_image_type,
 }

@@ -65,6 +65,27 @@ router.delete(
   propertyController.deletePropertyImage
 );
 
+router.delete(
+  "/images/:publicId",
+  isAuthenticated,
+  requireRole([user_role.ADMIN]),
+  propertyController.deletePropertyImageFromCloudinary
+);
+
+router.post(
+  "/:propertyId/images",
+  isAuthenticated,
+  requireRole([user_role.ADMIN]),
+  propertyController.addPropertyImages
+);
+
+router.post(
+  "/:propertyId/rooms",
+  isAuthenticated,
+  requireRole([user_role.ADMIN]),
+  propertyController.addPropertyRooms
+);
+
 router.get("/cities", propertyController.getAllCities);
 
 export default router;
