@@ -24,7 +24,7 @@ const createVisit = async (req, res) => {
       });
     }
 
-    const { propertyId, additionalInfo } = req.body;
+    const { propertyId, additionalInfo, preferredDate } = req.body;
 
     // Check if property exists
     const property = await prisma.property.findUnique({
@@ -68,8 +68,17 @@ const createVisit = async (req, res) => {
         message: "You already have an active visit request for this property",
       });
     }
+
+    if (!preferredDate || isNaN(new Date(preferredDate))) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please provide a valid preferred date",
+      });
+    }
+
     const additionalInfoEntry = JSON.stringify({
       feedback: additionalInfo,
+      preferred_date: preferredDate,
       timestamp: new Date(),
       status: visit_status.PENDING_APPROVAL, // Store what status was set
     });
