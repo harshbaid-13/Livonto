@@ -12,7 +12,22 @@ const googleAuthCallback = (req, res) => {
   const token = jwt.sign({ id: req.user.id }, process.env.JWT_SECRET, {
     expiresIn: "1h",
   });
-  res.redirect(`${process.env.PUBLIC_URL}/auth/callback?token=${token}`);
+
+  // Get the callback URL from the state parameter
+  let callbackUrl = "/";
+  if (req.query.state) {
+    try {
+      const state = JSON.parse(
+        Buffer.from(req.query.state, "base64").toString()
+      );
+      callbackUrl = state.callbackUrl;
+    } catch (err) {
+      console.error("Error parsing state:", err);
+    }
+  }
+  res.redirect(
+    `${process.env.PUBLIC_URL}/auth/callback?callbackUrl=${callbackUrl}&token=${token}`
+  );
 };
 
 // TODO: blocking if failed to login multiple times

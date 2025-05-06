@@ -209,7 +209,8 @@ const getAllProperties = async (req, res) => {
       limit = 10,
 
       // Filters
-      search, // Search in name/description/address/city/pinCode
+      search, // Search in name/description/address
+      address, // Specific address search
       city,
       availableFor, // BOYS/GIRLS/BOTH
       preferredTenants, // STUDENTS/WORKING_PROFESSIONALS/ANYONE
@@ -218,7 +219,7 @@ const getAllProperties = async (req, res) => {
       maxRent,
       amenityIds, // Array of amenity IDs
       occupancyType, // SINGLE/DOUBLE/TRIPLE/OTHERS
-      status = "AVAILABLE", // Default to show only available properties
+      status = property_status.AVAILABLE, // Default to show only available properties
     } = req.query;
 
     // Build filter conditions
@@ -226,16 +227,26 @@ const getAllProperties = async (req, res) => {
       status: status === "ALL" ? undefined : status,
       AND: [],
     };
-
-    // Search filter
-    if (search) {
+    if (status === "AVAILABLEOCCUPIED") {
+      where.status = {
+        in: [property_status.AVAILABLE, property_status.OCCUPIED],
+      };
+    }
+    // Search filter (general search across multiple fields)
+    if (address) {
       where.OR = [
-        { name: { contains: search, mode: "insensitive" } },
-        { description: { contains: search, mode: "insensitive" } },
-        { address: { contains: search, mode: "insensitive" } },
-        { pinCode: { contains: search, mode: "insensitive" } },
+        { name: { contains: address, mode: "insensitive" } },
+        { description: { contains: address, mode: "insensitive" } },
+        { address: { contains: address, mode: "insensitive" } },
+        { pinCode: { contains: address, mode: "insensitive" } },
       ];
     }
+
+    // Specific address search (if provided directly)
+    // if (address) {
+    //   where.address = { contains: address, mode: "insensitive" };
+    // }
+
     if (city) {
       where.city = { contains: city, mode: "insensitive" };
     }
@@ -1100,6 +1111,11 @@ const deletePropertyImageFromCloudinary = async (req, res) => {
  */
 const getAllCities = async (req, res) => {
   const cities = await prisma.property.findMany({
+    where: {
+      status: {
+        in: [property_status.AVAILABLE, property_status.OCCUPIED],
+      },
+    },
     select: {
       city: true,
     },
@@ -1311,6 +1327,101 @@ const addPropertyRooms = async (req, res) => {
   }
 };
 
+/**
+ * @desc Get properties with addresses matching search term and filters
+ * @route GET /api/properties/address-search
+ * @access Public
+ */
+const getPropertiesByAddressSearch = async (req, res) => {
+  try {
+    const {
+      searchTerm, // Search term to match in address
+      city, // City filter
+      availableFor, // BOYS/GIRLS/BOTH
+      preferredTenants, // STUDENTS/WORKING_PROFESSIONALS/ANYONE
+      foodAvailability, // VEGETARIAN/NON_VEGETARIAN/BOTH/NONE
+      minRent,
+      maxRent,
+      occupancyType, // SINGLE/DOUBLE/TRIPLE/OTHERS
+    } = req.query;
+
+    // Build filter conditions (similar to getAllProperties)
+    // const where = {
+    //   status: "AVAILABLE", // Only show available properties
+    // };
+    const where = {
+      status: {
+        in: [property_status.AVAILABLE, property_status.OCCUPIED],
+      },
+    };
+
+    // Apply filters (reuse filter logic from getAllProperties)
+    if (city) where.city = city;
+    if (availableFor) where.availableFor = availableFor;
+    if (preferredTenants) where.preferredTenants = preferredTenants;
+    if (foodAvailability) where.foodAvailability = foodAvailability;
+
+    // Rent range filter
+    if (minRent || maxRent) {
+      where.rooms = {
+        some: {
+          AND: [
+            minRent ? { rent: { gte: parseFloat(minRent) } } : {},
+            maxRent ? { rent: { lte: parseFloat(maxRent) } } : {},
+          ],
+        },
+      };
+    }
+
+    // Occupancy type filter
+    if (occupancyType) {
+      where.rooms = {
+        some: {
+          occupancyType: occupancyType,
+          ...(where.rooms?.some || {}), // Merge with existing room filters if any
+        },
+      };
+    }
+
+    // Address search
+    if (searchTerm) {
+      where.address = { contains: searchTerm, mode: "insensitive" };
+    }
+
+    // Get properties matching the criteria
+    const properties = await prisma.property.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        address: true,
+      },
+      take: 10, // Limit to 10 results for type-ahead
+    });
+
+    // Format the results: Trim the addresses to a reasonable length
+    const formattedProperties = properties.map((property) => ({
+      id: property.id,
+      name: property.name,
+      address:
+        property.address?.length > 50
+          ? property.address.substring(0, 50) + "..."
+          : property.address,
+    }));
+
+    return res.status(200).json({
+      status: "success",
+      data: formattedProperties,
+    });
+  } catch (error) {
+    console.error("Error in getPropertiesByAddressSearch:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error fetching properties by address search",
+    });
+  }
+};
+
 export default {
   createProperty,
   getAllProperties,
@@ -1326,4 +1437,5 @@ export default {
   getAllCities,
   addPropertyImages,
   addPropertyRooms,
+  getPropertiesByAddressSearch,
 };

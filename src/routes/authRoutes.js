@@ -6,10 +6,15 @@ import { user_role } from "@prisma/client"; // Import the enum
 
 const router = express.Router();
 
-router.get(
-  "/google",
-  passport.authenticate("google", { scope: ["profile", "email"] })
-);
+router.get("/google", (req, res, next) => {
+  const state = {
+    callbackUrl: req.query.callbackUrl || "/",
+  };
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    state: Buffer.from(JSON.stringify(state)).toString("base64"),
+  })(req, res, next);
+});
 router.get(
   "/google/callback",
   passport.authenticate("google", {

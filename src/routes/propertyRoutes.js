@@ -88,4 +88,6 @@ router.post(
 
 router.get("/cities", propertyController.getAllCities);
 
+router.get("/address-search", propertyController.getPropertiesByAddressSearch);
+
 export default router;
