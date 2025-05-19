@@ -271,7 +271,7 @@ const updateVisitStatus = async (req, res) => {
     let updateData = { status };
 
     if (role === user_role.ADMIN || role === user_role.MANAGER) {
-      if (visit.managerId !== req.user.id) {
+      if (visit.managerId !== req.user.id && role === user_role.MANAGER) {
         return res.status(403).json({
           status: "error",
           message: "You can only update status for your own visits",
