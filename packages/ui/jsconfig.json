@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "ui/*": ["./src/*"],
+      "ui/lib/*": ["./lib/*"],
+      "@/*": ["./src/*"],
+      "auth/*": ["../auth/*"]
+    }
+  },
+  "include": ["src", "lib", "../../apps/user/app/components/AddressSearch.jsx", "../../apps/user/app/components/SearchPropertyBar.jsx"]
+}

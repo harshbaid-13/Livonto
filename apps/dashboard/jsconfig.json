@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "ui/*": ["../../packages/ui/src/*"],
+      "ui/lib/*": ["../../packages/ui/lib/*"],
+      "@/*": ["./app/*"]
+    }
+  },
+  "include": ["app"]
+}
