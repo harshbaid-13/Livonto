@@ -7,3 +7,6 @@ export { AuthProvider} from "./src/components/AuthProvider";
 export { Navbar } from "./src/components/Navbar";
 export { Footer } from "./src/components/Footer";
 export { ModeToggle } from "./src/components/mode-toggle";
+export { Loader } from "./src/components/Loader.jsx"
+export { Visits } from "./src/components/Visits.jsx"
+export { Profile } from "./src/components/Profile.jsx"
