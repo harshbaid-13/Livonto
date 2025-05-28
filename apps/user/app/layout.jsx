@@ -3,7 +3,8 @@ import "./globals.css";
 import Providers from "./providers";
 import { headers } from "next/headers";
 import { Toaster } from "react-hot-toast";
-import { Navbar, Footer } from "ui";
+import { Footer } from "ui";
+import { Navbar } from "./components/Navbar";
 
 const poppins = Poppins({
   subsets: ["latin"],
