@@ -180,6 +180,7 @@ const getVisits = async (req, res) => {
             name: true,
             email: true,
             phone: true,
+            profileImage: true,
           },
         },
         manager: {
@@ -188,6 +189,7 @@ const getVisits = async (req, res) => {
             name: true,
             email: true,
             phone: true,
+            profileImage: true,
           },
         },
         employee: {
@@ -196,6 +198,7 @@ const getVisits = async (req, res) => {
             name: true,
             email: true,
             phone: true,
+            profileImage: true,
           },
         },
       },
