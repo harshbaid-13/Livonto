@@ -1,7 +1,5 @@
 "use client";
-
-import { user_role } from "ui";
-import { Visits } from "ui"; 
+import { user_role, Visits } from "ui";
 
 export default function VisitsPage() {
   return (

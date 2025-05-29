@@ -1,7 +1,6 @@
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import { headers } from "next/headers";
 import { Toaster } from "react-hot-toast";
 import { Footer } from "ui";
 import { Navbar } from "./components/Navbar";
@@ -16,19 +15,7 @@ export const metadata = {
   description: "PG Accommodation",
 };
 
-function getSubdomain(host) {
-  const parts = host.split(".");
-  if (parts.length > 1) {
-    return parts[0];
-  }
-  return null;
-}
-
 export default async function RootLayout({ children }) {
-  const headersList = await headers();
-  const host = headersList.get("host") || "";
-  const subdomain = getSubdomain(host);
-  console.log(subdomain || "user");
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${poppins.className} antialiased max-w-full mx-auto`}>

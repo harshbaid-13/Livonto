@@ -56,7 +56,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="lg:w-1/2">
+          <div className="hidden lg:block lg:w-1/2">
             <div className="relative h-[500px] w-full">
               <div className="absolute right-20 top-0 w-64 h-64 bg-white dark:bg-white/90 rounded-2xl shadow-2xl transform rotate-12 transition-transform hover:rotate-6 duration-500"></div>
               <div className="absolute right-10 top-12 w-64 h-64 bg-blue-500/90 rounded-2xl shadow-2xl transform rotate-24 transition-transform hover:rotate-18 duration-500"></div>

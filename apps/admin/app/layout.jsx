@@ -1,5 +1,8 @@
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import Providers from "./providers";
+import { Toaster } from "react-hot-toast";
+import { Footer, NavbarAdmin } from "ui";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -7,15 +10,18 @@ const poppins = Poppins({
 });
 
 export const metadata = {
-  title: "Livonto",
-  description: "PG Accommodation",
+  title: "Livonto Admin",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${poppins.className} antialiased max-w-full mx-auto`}>
-        {children}
+        <Providers>
+          <NavbarAdmin headline={"Admin"} />
+          {children}
+        </Providers>
+        <Toaster position="bottom-center" />
       </body>
     </html>
   );

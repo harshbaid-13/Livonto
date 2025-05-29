@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import{ apiService }from "auth/services/apiService";
+import { apiService } from "auth/services/apiService";
 import { UserCircle, Pencil, AlertCircle } from "lucide-react";
 import { Loader } from "./Loader";
 
@@ -141,7 +141,6 @@ function Profile() {
               )}
             </div>
           </div>
-
           {/* Referral Stats Section */}
           <div className="px-6 pb-6">
             <div className="grid grid-cols-4 gap-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
@@ -317,4 +316,4 @@ function Profile() {
   );
 }
 
-export { Profile }
+export { Profile };

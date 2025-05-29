@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { apiService } from "auth/services/apiService";
 import { Pencil } from "lucide-react";
-import { visit_status, user_role } from "../../lib/enums";
+import { visit_status, user_role } from "ui/lib/enums";
 import { useRouter } from "next/navigation";
 import {
   Accordion,
@@ -260,6 +260,8 @@ function Visits({ role }) {
                           {visit?.property?.name}
                         </Link>
                       </td>
+                      {console.log(visit?.user)}
+                      
                       {user_role.USER != role && (
                         <td className="px-6 py-4 whitespace-nowrap">
                           <ContactCard
