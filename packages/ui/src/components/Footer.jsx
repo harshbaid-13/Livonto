@@ -118,10 +118,10 @@ function Footer() {
             <ul className="space-y-2">
               <li className="text-gray-300 dark:text-gray-400 text-sm flex items-center space-x-2">
                 
-                <span className="underline cursor-pointer"><Link href="mailto:info@livonto.com">info@livonto.com</Link></span>
+                <span className="underline cursor-pointer hover:text-white text-base"><Link href="mailto:info@livonto.com">info@livonto.com</Link></span>
               </li>
 
-              <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2">
+              <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2 hover:text-white text-base">
                 
                 <span>
                   Manjari Apartment, <br />
@@ -129,20 +129,20 @@ function Footer() {
                   Kolkata - 700016
                 </span>
               </li>
-              <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2">
+              <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2 pb-4">
                 
 
                 <span>
-                  <Link href="tel:6293010501">6293010501</Link>{", "}
-                  <Link href="tel:7047133182">7047133182</Link>{", "}
-                  <Link href="tel:9831068248">9831068248</Link>
+                  <Link href="tel:6293010501" target="_blank" className="hover:underline hover:text-white">6293010501</Link>{", "}
+                  <Link href="tel:7047133182" target="_blank" className="hover:underline hover:text-white">7047133182</Link>{", "}
+                  <Link href="tel:9831068248" target="_blank" className="hover:underline hover:text-white">9831068248</Link>
                 </span>
               </li>
               <li className="flex space-x-4 mt-4">
 
                 <a
-                  href="https://www.facebook.com/share/1YFDo5HB7A/?mibextid=wwXIfr"
-                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-purple-300 dark:hover:text-purple-400 transition-colors duration-300"
+                  href="https://www.facebook.com/share/1YFDo5HB7A/?mibextid=wwXIfr" target="_blank"
+                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-purple-400 transition-colors duration-300"
                 >
                   <svg
                     className="w-5 h-5 text-white"
@@ -153,8 +153,8 @@ function Footer() {
                   </svg> Facebook
                 </a>
                 <a
-                  href="https://www.linkedin.com/company/livonto/"
-                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-purple-300 dark:hover:text-white transition-colors duration-300"
+                  href="https://www.linkedin.com/company/livonto/" target="_blank"
+                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-purple-400 transition-colors duration-300"
                 >
                   <svg
                     className="w-5 h-5 text-white"
@@ -165,8 +165,8 @@ function Footer() {
                   </svg> Linkedin
                 </a>
                 <a
-                  href="https://www.instagram.com/livonto?igsh=MTVtaHU2dm5neWMwZQ=="
-                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-purple-300 dark:hover:text-white transition-colors duration-300"
+                  href="https://www.instagram.com/_livonto_" target="_blank"
+                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-purple-400 transition-colors duration-300"
                 >
                   <svg
                     className="w-5 h-5 text-white"

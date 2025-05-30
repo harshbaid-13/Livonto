@@ -267,15 +267,16 @@ export default function PropertyDetails() {
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
               Property Images
             </h2>
-            <div className="relative w-3/4 mx-auto rounded-lg overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="col-span-3 relative rounded-xl overflow-hidden">
               {property?.images && property.images.length > 0 ? (
                 <>
-                  <div className="relative h-[500px]">
+                  <div className="relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden">
                     {property.images[selectedImage].type === "VIDEO" ? (
                       <video
                         src={property.images[selectedImage].url}
                         controls
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover rounded-xl"
                         autoPlay
                         loop
                         muted
@@ -285,11 +286,12 @@ export default function PropertyDetails() {
                         src={property.images[selectedImage].url}
                         alt={property.images[selectedImage].title || "Property"}
                         fill
-                        className="object-cover"
+                        className="object-cover rounded-xl"
                       />
                     )}
                   </div>
-                  <div className="bg-white p-4 shadow-sm">
+
+                  {/* <div className="bg-white p-4 shadow-sm">
                     <h3 className="text-lg font-medium text-gray-900">
                       {property.images[selectedImage].title || "Untitled"}
                     </h3>
@@ -298,27 +300,28 @@ export default function PropertyDetails() {
                         {property.images[selectedImage].description}
                       </p>
                     )}
-                  </div>
+                  </div> */}
                 </>
               ) : (
-                <div className="h-[150px] flex items-center justify-center bg-gray-200">
+                <div className="h-[150px] flex items-center justify-center bg-gray-200 rounded-xl">
                   <p className="text-gray-500">Sorry, No media available!</p>
                 </div>
               )}
             </div>
 
-            <div className="w-3/4 mx-auto">
-              <div className="grid grid-cols-4 gap-4">
+            <div className="col-span-1 w-full mx-auto">
+              <div className="grid grid-cols-2 gap-4 pb-4">
                 {property?.images &&
                   property.images.length > 0 &&
                   property.images.map((media, index) => (
                     <div
                       key={media.id}
-                      className={`relative aspect-video cursor-pointer rounded-lg overflow-hidden group ${
+                      className={`relative w-full cursor-pointer rounded-lg overflow-hidden group ${
                         selectedImage === index
-                          ? "ring-4 ring-[#5F259F]"
-                          : "hover:ring-2 hover:ring-[#5F259F]/50"
+                          ? "bg-[#5F259F] bg-opacity-80"
+                          : "hover:bg-[#5F259F] hover:bg-opacity-80"
                       }`}
+                      style={{ aspectRatio: '16/9' }}
                       onClick={() => setSelectedImage(index)}
                     >
                       {media.type === "VIDEO" ? (
@@ -332,6 +335,11 @@ export default function PropertyDetails() {
                             fill
                             className="object-cover"
                           />
+                          <div className="absolute inset-0 flex items-center justify-center bg-[#5F259F] opacity-0 group-hover:opacity-80 transition-opacity">
+                            <p className="text-white text-sm">
+                              {media.title || `Video ${index + 1}`}
+                            </p>
+                          </div>
                           <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 group-hover:bg-opacity-30 transition-opacity">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -361,19 +369,19 @@ export default function PropertyDetails() {
                             src={media.url}
                             alt={media.title || `Property view ${index + 1}`}
                             fill
-                            className="object-cover transition-transform group-hover:scale-105"
+                            className="object-cover"
                           />
-                          <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-20 transition-opacity" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-[#5F259F] opacity-0 group-hover:opacity-80 transition-opacity">
+                            <p className="text-white text-sm">
+                              {media.title || `View ${index + 1}`}
+                            </p>
+                          </div>
                         </>
                       )}
-                      <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/60 to-transparent">
-                        <p className="text-white text-sm truncate">
-                          {media.title || `View ${index + 1}`}
-                        </p>
-                      </div>
                     </div>
                   ))}
               </div>
+            </div>
             </div>
           </div>
 
@@ -407,21 +415,14 @@ export default function PropertyDetails() {
               <p className="text-gray-500 mb-1">Food Availability</p>
               <p className="font-medium">{property?.foodAvailability || "-"}</p>
             </div>
-            <div>
+            {/* <div>
               <p className="text-gray-500 mb-1">Operating Since</p>
               <p className="font-medium">{property?.operatingSince || "-"}</p>
-            </div>
+            </div> */}
             <div>
               <p className="text-gray-500 mb-1">Status</p>
               <p className="font-medium">{property?.status || "-"}</p>
             </div>
-            <div>
-              <p className="text-gray-500 mb-1">Landmarks</p>
-              <p className="font-medium">{property?.landmarks || "-"}</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
             <div>
               <p className="text-gray-500 mb-1">Available for</p>
               <p className="font-medium">{property?.availableFor || "-"}</p>
@@ -430,6 +431,11 @@ export default function PropertyDetails() {
               <p className="text-gray-500 mb-1">Preferred Tenants</p>
               <p className="font-medium">{property?.preferredTenants || "-"}</p>
             </div>
+            
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+            
             <div>
               <p className="text-gray-500 mb-1">Total Number of Beds</p>
               <p className="font-medium">{property?.totalBeds || "-"}</p>
@@ -439,6 +445,20 @@ export default function PropertyDetails() {
               <p className="font-medium">
                 {property?.totalAvailableBeds || "-"}
               </p>
+            </div>
+          </div>
+          <div>
+            <div>
+              <p className="text-gray-500 mb-1">Landmarks</p>
+              <ul className="list-disc pl-5">
+                {property?.landmarks && property.landmarks.length > 0 ? (
+                  property.landmarks.map((landmark, index) => (
+                    <li key={index} className="font-medium">{landmark}</li>
+                  ))
+                ) : (
+                  <li className="font-medium">-</li>
+                )}
+              </ul>
             </div>
           </div>
 

@@ -224,9 +224,10 @@ const SearchPropertyBar = ({
                 className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
               >
                 <option value={""}>Occupancy Type</option>
-                <option value={occupancy_type.SINGLE}>Single Sharing</option>
-                <option value={occupancy_type.DOUBLE}>Double Sharing</option>
-                <option value={occupancy_type.TRIPLE}>Triple Sharing</option>
+                <option value={occupancy_type.SINGLE_SHARING}>Single Sharing</option>
+                <option value={occupancy_type.DOUBLE_SHARING}>Double Sharing</option>
+                <option value={occupancy_type.TRIPLE_SHARING}>Triple Sharing</option>
+                <option value={occupancy_type.FOUR_SHARING}>Four Sharing</option>
                 <option value={occupancy_type.OTHERS}>Others</option>
               </select>
             </div>

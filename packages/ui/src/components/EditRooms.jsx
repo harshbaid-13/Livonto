@@ -329,14 +329,17 @@ function EditRooms({ propertyId }) {
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-gray-700"
                         >
                           <option value="">Select type</option>
-                          <option value={occupancy_type.SINGLE}>
-                            {occupancy_type.SINGLE}
+                          <option value={occupancy_type.SINGLE_SHARING}>
+                            {occupancy_type.SINGLE_SHARING}
                           </option>
-                          <option value={occupancy_type.DOUBLE}>
-                            {occupancy_type.DOUBLE}
+                          <option value={occupancy_type.DOUBLE_SHARING}>
+                            {occupancy_type.DOUBLE_SHARING}
                           </option>
-                          <option value={occupancy_type.TRIPLE}>
-                            {occupancy_type.TRIPLE}
+                          <option value={occupancy_type.TRIPLE_SHARING}>
+                            {occupancy_type.TRIPLE_SHARING}
+                          </option>
+                          <option value={occupancy_type.FOUR_SHARING}>
+                            {occupancy_type.FOUR_SHARING}
                           </option>
                           <option value={occupancy_type.OTHERS}>
                             {occupancy_type.OTHERS}
@@ -492,14 +495,17 @@ function EditRooms({ propertyId }) {
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-gray-700"
                         >
                           <option value="">Select type</option>
-                          <option value={occupancy_type.SINGLE}>
-                            {occupancy_type.SINGLE}
+                          <option value={occupancy_type.SINGLE_SHARING}>
+                            {occupancy_type.SINGLE_SHARING}
                           </option>
-                          <option value={occupancy_type.DOUBLE}>
-                            {occupancy_type.DOUBLE}
+                          <option value={occupancy_type.DOUBLE_SHARING}>
+                            {occupancy_type.DOUBLE_SHARING}
                           </option>
-                          <option value={occupancy_type.TRIPLE}>
-                            {occupancy_type.TRIPLE}
+                          <option value={occupancy_type.TRIPLE_SHARING}>
+                            {occupancy_type.TRIPLE_SHARING}
+                          </option>
+                          <option value={occupancy_type.FOUR_SHARING}>
+                            {occupancy_type.FOUR_SHARING}
                           </option>
                           <option value={occupancy_type.OTHERS}>
                             {occupancy_type.OTHERS}
