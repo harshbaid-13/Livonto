@@ -78,12 +78,10 @@ function Navbar() {
   return (
     <nav className="dark:bg-black bg-white dark:border-gray-800 border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
+        <div className="flex items-center justify-between h-16">
+          <div>
             <Link href="/">
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#5F259F] hover:text-[#6f2eb8] transition-colors">
-                Livonto
-              </h1>
+              <img src="logo.png" alt="" className="w-36"/>
             </Link>
           </div>
 

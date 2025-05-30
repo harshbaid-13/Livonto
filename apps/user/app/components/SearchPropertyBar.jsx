@@ -158,7 +158,7 @@ const SearchPropertyBar = ({
         id="search-section"
         className="bg-white dark:bg-gray-800 rounded-lg p-12 shadow-lg"
       >
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-3">
           <div className="relative">
             <select
               value={city}
