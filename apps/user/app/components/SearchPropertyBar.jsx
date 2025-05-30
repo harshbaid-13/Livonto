@@ -32,7 +32,7 @@ const SearchPropertyBar = ({
   const [commonAmenities, setCommonAmenities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(true);
   const [cities, setCities] = useState([]);
   const [city, setCity] = useState(defaultCity);
   const [locality, setLocality] = useState(defaultLocality);
@@ -50,6 +50,7 @@ const SearchPropertyBar = ({
   const [availability, setAvailability] = useState(defaultAvailability);
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [address, setAddress] = useState(defaultAddress);
+  const [showFilter, setShowFilter] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
@@ -105,9 +106,9 @@ const SearchPropertyBar = ({
     setIsDropdownOpen((prev) => !prev);
   };
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen((prev) => !prev);
-  };
+  // const toggleMobileMenu = () => {
+  //   setIsMobileMenuOpen((prev) => !prev);
+  // };
 
   const handleAddressSelect = (property) => {
     setSelectedAddress(property);
@@ -157,7 +158,7 @@ const SearchPropertyBar = ({
         id="search-section"
         className="bg-white dark:bg-gray-800 rounded-lg p-12 shadow-lg"
       >
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-3">
           <div className="relative">
             <select
               value={city}
@@ -171,7 +172,7 @@ const SearchPropertyBar = ({
               ))}
             </select>
           </div>
-          <div className="relative col-span-2">
+          <div className="relative md:col-span-2">
             <AddressSearch
               onSelect={handleAddressSelect}
               onInputChange={handleAddressChange}
@@ -197,82 +198,70 @@ const SearchPropertyBar = ({
             Search
           </button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mt-4">
-          <div className="relative">
-            <select
-              value={availableFor}
-              onChange={(e) => setAvailableFor(e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
-            >
-              <option value={""}>Available For</option>
-              <option value={property_availability.BOYS}>Boys</option>
-              <option value={property_availability.GIRLS}>Girls</option>
-              <option value={property_availability.BOTH}>Both</option>
-            </select>
-          </div>
-          <div className="relative">
-            <select
-              value={occupancyType}
-              onChange={(e) => setOccupancyType(e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
-            >
-              <option value={""}>Occupancy Type</option>
-              <option value={occupancy_type.SINGLE}>Single Sharing</option>
-              <option value={occupancy_type.DOUBLE}>Double Sharing</option>
-              <option value={occupancy_type.TRIPLE}>Triple Sharing</option>
-              <option value={occupancy_type.OTHERS}>Others</option>
-            </select>
-          </div>
-          <div className="relative">
-            <select
-              value={preferredTenants}
-              onChange={(e) => setPreferredTenants(e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
-            >
-              <option value={""}>Preferred Tenants</option>
-              <option value={preferred_tenants.STUDENTS}>Students</option>
-              <option value={preferred_tenants.ANYONE}>Anyone</option>
-              <option value={preferred_tenants.WORKING_PROFESSIONALS}>
-                {truncateString("Working Professionals", 15)}
-              </option>
-            </select>
-          </div>
-          <div className="relative">
-            <input
-              type="number"
-              value={minRent}
-              onChange={(e) => setMinRent(e.target.value)}
-              placeholder="Min Rent"
-              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
-            />
-          </div>
-          <div className="relative">
-            <input
-              type="number"
-              value={maxRent}
-              onChange={(e) => setMaxRent(e.target.value)}
-              placeholder="Max Rent"
-              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
-            />
-          </div>
-        </div>
-        {showFoodPreferences && (
-          <p className="hidden md:block text-gray-600 dark:text-gray-300 font-medium mt-6">
-            Quick Filters
-          </p>
-        )}
-        <button
-          className="md:hidden block text-gray-600 dark:text-gray-300 font-medium mt-4"
-          onClick={toggleMobileMenu}
-        >
-          {isMobileMenuOpen ? "- Hide Filters" : "+ Show Filters"}
+
+        <button className="block text-gray-600 dark:text-gray-300 font-medium mt-6" onClick={() => setShowFilter(a => !a)}>
+          {showFilter ? "- Filters" : "+ Filters"}
         </button>
-        <div
-          className={`flex flex-wrap gap-4 mt-2 items-center ${
-            isMobileMenuOpen ? "block" : "hidden"
-          } md:flex`}
-        >
-          {showFoodPreferences && (
+
+        {showFilter &&
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-x-8 gap-y-3 mt-4">
+            <div className="relative">
+              <select
+                value={availableFor}
+                onChange={(e) => setAvailableFor(e.target.value)}
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+              >
+                <option value={""}>Available For</option>
+                <option value={property_availability.BOYS}>Boys</option>
+                <option value={property_availability.GIRLS}>Girls</option>
+                <option value={property_availability.BOTH}>Both</option>
+              </select>
+            </div>
+            <div className="relative">
+              <select
+                value={occupancyType}
+                onChange={(e) => setOccupancyType(e.target.value)}
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+              >
+                <option value={""}>Occupancy Type</option>
+                <option value={occupancy_type.SINGLE}>Single Sharing</option>
+                <option value={occupancy_type.DOUBLE}>Double Sharing</option>
+                <option value={occupancy_type.TRIPLE}>Triple Sharing</option>
+                <option value={occupancy_type.OTHERS}>Others</option>
+              </select>
+            </div>
+            <div className="relative">
+              <select
+                value={preferredTenants}
+                onChange={(e) => setPreferredTenants(e.target.value)}
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+              >
+                <option value={""}>Preferred Tenants</option>
+                <option value={preferred_tenants.STUDENTS}>Students</option>
+                <option value={preferred_tenants.ANYONE}>Anyone</option>
+                <option value={preferred_tenants.WORKING_PROFESSIONALS}>
+                  {truncateString("Working Professionals", 15)}
+                </option>
+              </select>
+            </div>
+            <div className="relative">
+              <input
+                type="number"
+                value={minRent}
+                onChange={(e) => setMinRent(e.target.value)}
+                placeholder="Min Rent"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+              />
+            </div>
+            <div className="relative">
+              <input
+                type="number"
+                value={maxRent}
+                onChange={(e) => setMaxRent(e.target.value)}
+                placeholder="Max Rent"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+              />
+            </div>
             <div className="relative">
               <select
                 value={foodPreferences}
@@ -288,8 +277,6 @@ const SearchPropertyBar = ({
                 <option value={food_availability.BOTH}>Both</option>
               </select>
             </div>
-          )}
-          {showAmenities && (
             <div className="relative">
               <button
                 className="w-full px-4 py-2.5 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 flex items-center justify-between gap-3"
@@ -325,11 +312,10 @@ const SearchPropertyBar = ({
                           <button
                             key={amenity.id}
                             onClick={() => toggleAmenity(amenity.id)}
-                            className={`px-2 py-1 rounded-full border ${
-                              isSelected
-                                ? "border-[#5F259F] bg-[#5F259F]/10 text-[#5F259F]"
-                                : "border-gray-200 dark:border-gray-600 hover:border-[#5F259F] text-gray-600 dark:text-gray-300 hover:text-[#5F259F]"
-                            } transition-colors duration-200 flex items-center gap-2 text-xs`}
+                            className={`px-2 py-1 rounded-full border ${isSelected
+                              ? "border-[#5F259F] bg-[#5F259F]/10 text-[#5F259F]"
+                              : "border-gray-200 dark:border-gray-600 hover:border-[#5F259F] text-gray-600 dark:text-gray-300 hover:text-[#5F259F]"
+                              } transition-colors duration-200 flex items-center gap-2 text-xs`}
                           >
                             {amenity.name}
                             {isSelected && (
@@ -355,10 +341,8 @@ const SearchPropertyBar = ({
                 </>
               )}
             </div>
-          )}
-          {showAvailability && (
-            <div className="relative">
-              <div className="ml-5 flex items-center space-x-2">
+            <div className="relative h-full flex items-center">
+              <div className="flex items-center space-x-2">
                 <Checkbox
                   id="terms"
                   checked={availability === "AVAILABLEOCCUPIED"}
@@ -376,8 +360,9 @@ const SearchPropertyBar = ({
                 </label>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        }
+
       </div>
     </div>
   );
