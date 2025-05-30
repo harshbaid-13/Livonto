@@ -115,7 +115,7 @@ model Property {
   landmarks      String[]
   latitude       Float?
   longitude      Float?
-  depositAmount  Decimal?  @db.Decimal
+  depositAmount  String?
   noticePeriod   Int? @default(0)
   noticePeriodUnit String? @default("days")
   availableFor   property_availability? @default(BOTH)
