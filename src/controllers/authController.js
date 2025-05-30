@@ -10,7 +10,7 @@ const prisma = new PrismaClient();
  */
 const googleAuthCallback = (req, res) => {
   const token = jwt.sign({ id: req.user.id }, process.env.JWT_SECRET, {
-    expiresIn: "1h",
+    expiresIn: "8h",
   });
 
   // Get the callback URL from the state parameter
@@ -71,7 +71,7 @@ const adminLogin = async (req, res) => {
     const token = jwt.sign(
       { id: admin.id, role: admin.role },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "8h" }
     );
 
     res.json({

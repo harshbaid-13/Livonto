@@ -134,6 +134,7 @@ const createProperty = async (req, res) => {
             create:
               rooms?.map((room) => ({
                 occupancyType: room.occupancyType,
+                name: room.name,
                 numberOfBeds:
                   room.occupancyType === occupancy_type.SINGLE_SHARING
                     ? 1
@@ -602,6 +603,7 @@ const updateProperty = async (req, res) => {
             ? {
                 create: rooms.map((room) => ({
                   occupancyType: room.occupancyType,
+                  name: room.name,
                   numberOfBeds:
                     room.occupancyType === "SINGLE"
                       ? 1
@@ -725,6 +727,7 @@ const updateRoomDetails = async (req, res) => {
     const { roomId } = req.params;
     const {
       numberOfRooms,
+      name,
       numberOfAvailableRooms,
       // Additional fields only for admin
       occupancyType,
@@ -757,6 +760,7 @@ const updateRoomDetails = async (req, res) => {
       // Admin can update all fields
       updateData = {
         numberOfRooms: numberOfRooms ? Number(numberOfRooms) : undefined,
+        name,
         numberOfAvailableRooms: numberOfAvailableRooms
           ? Number(numberOfAvailableRooms)
           : undefined,
@@ -1291,6 +1295,7 @@ const addPropertyRooms = async (req, res) => {
             data: {
               propertyId,
               occupancyType: room.occupancyType,
+              name: room.name,
               numberOfBeds:
                 room.occupancyType === occupancy_type.SINGLE_SHARING
                   ? 1
