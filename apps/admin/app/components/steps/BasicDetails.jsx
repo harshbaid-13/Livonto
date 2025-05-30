@@ -99,7 +99,7 @@ export default function BasicDetails({ formData, updateFormData }) {
       </div>
 
       {/* Operating Since */}
-      <div>
+      {/* <div>
         <label
           htmlFor="operatingSince"
           className="block text-sm font-medium text-gray-700"
@@ -114,7 +114,7 @@ export default function BasicDetails({ formData, updateFormData }) {
           onChange={handleChange}
           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
         />
-      </div>
+      </div> */}
 
       {/* Deposit Amount */}
       <div>
@@ -125,16 +125,13 @@ export default function BasicDetails({ formData, updateFormData }) {
           Security Deposit Amount
         </label>
         <div className="mt-1 relative rounded-md shadow-sm">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span className="text-gray-500">₹</span>
-          </div>
           <input
-            type="number"
+            type="text"
             id="depositAmount"
             name="depositAmount"
-            value={formData.depositAmount || 0}
+            value={formData.depositAmount || "No Deposit"}
             onChange={handleChange}
-            className="pl-7 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
             required
           />
         </div>

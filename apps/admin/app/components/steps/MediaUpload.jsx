@@ -1,5 +1,5 @@
 "use client";
-import { property_image_type } from "ui";
+import { property_image_type, occupancy_type } from "ui";
 import { apiService } from "auth/services/apiService";
 import { useState, useRef } from "react";
 import toast from "react-hot-toast";
@@ -9,7 +9,7 @@ export default function MediaUpload({ formData, updateFormData }) {
   const [dragActive, setDragActive] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [uploading, setUploading] = useState(false);
-
+  console.log(formData);
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -261,15 +261,23 @@ export default function MediaUpload({ formData, updateFormData }) {
                 placeholder="Title"
                 className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
               />
-              <input
-                type="text"
-                value={media.tag}
-                onChange={(e) =>
-                  handleMediaMetadata(index, "tag", e.target.value)
-                }
-                placeholder="Tag"
-                className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  value={media.tag}
+                  onChange={(e) =>
+                    handleMediaMetadata(index, "tag", e.target.value)
+                  }
+                  placeholder="Tag"
+                  list="occupancyTypes"
+                  className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                />
+                <datalist id="occupancyTypes">
+                  {formData?.rooms?.map((room, idx) => (
+                    <option key={idx} value={room.roomName} />
+                  ))}
+                </datalist>
+              </div>
               <input
                 type="number"
                 value={media.order === null ? "" : media.order}

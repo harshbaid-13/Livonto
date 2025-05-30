@@ -5,6 +5,7 @@ import { apiService } from "auth/services/apiService";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader } from "./Loader";
+import { Button } from "ui/button";
 
 function AllProperties({ role }) {
   const [properties, setProperties] = useState([]);
@@ -244,7 +245,7 @@ function AllProperties({ role }) {
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 flex flex-col items-start gap-1">
                       <Link
                         href={`/all-property/${property.id}/detail`}
-                        className="text-indigo-600 hover:text-indigo-900 text-lg"
+                        className="text-[#5F259F] hover:underline text-lg"
                       >
                         {property?.name}
                       </Link>
@@ -252,13 +253,13 @@ function AllProperties({ role }) {
                         <div className="flex gap-2">
                           <Link
                             href={`/all-property/${property.id}/rooms`}
-                            className="bg-indigo-600 hover:bg-indigo-900 text-white px-2 py-1 rounded-md"
+                            className="bg-[#5F259F] hover:bg-[#5f2eb1] text-white px-2 py-1 rounded-md"
                           >
                             Rooms
                           </Link>
                           <Link
                             href={`/all-property/${property.id}/media`}
-                            className="bg-indigo-600 hover:bg-indigo-900 text-white px-2 py-1 rounded-md"
+                            className="bg-[#5F259F] hover:bg-[#5f2eb1] text-white px-2 py-1 rounded-md"
                           >
                             Media
                           </Link>
@@ -286,7 +287,7 @@ function AllProperties({ role }) {
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-4 w-4 text-gray-400"
+                                className="h-4 w-4 text-[#5F259F]"
                                 viewBox="0 0 20 20"
                                 fill="currentColor"
                               >
@@ -319,8 +320,7 @@ function AllProperties({ role }) {
                                   )}
                               </select>
                               <div className="flex justify-end gap-3">
-                                <button
-                                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                                <Button variant="outline"
                                   onClick={() =>
                                     document
                                       .getElementById(
@@ -330,9 +330,8 @@ function AllProperties({ role }) {
                                   }
                                 >
                                   Close
-                                </button>
-                                <button
-                                  className="px-4 py-2 text-sm font-medium text-white bg-black rounded-md hover:bg-black/90"
+                                </Button>
+                                <Button
                                   onClick={() => {
                                     const managerId = document
                                       .getElementById(
@@ -348,7 +347,7 @@ function AllProperties({ role }) {
                                   }}
                                 >
                                   Add
-                                </button>
+                                </Button>
                               </div>
                             </div>
                           </dialog>
@@ -370,7 +369,7 @@ function AllProperties({ role }) {
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-4 w-4 ml-2 text-gray-400"
+                                className="h-4 w-4 ml-2 text-[#5F259F]"
                                 viewBox="0 0 20 20"
                                 fill="currentColor"
                               >
@@ -403,8 +402,8 @@ function AllProperties({ role }) {
                                   )}
                               </select>
                               <div className="flex justify-end gap-3">
-                                <button
-                                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                                <Button
+                                  variant="outline"
                                   onClick={() =>
                                     document
                                       .getElementById(
@@ -414,9 +413,8 @@ function AllProperties({ role }) {
                                   }
                                 >
                                   Close
-                                </button>
-                                <button
-                                  className="px-4 py-2 text-sm font-medium text-white bg-black rounded-md hover:bg-black/90"
+                                </Button>
+                                <Button
                                   onClick={() => {
                                     const ownerId = document
                                       .getElementById(
@@ -432,7 +430,7 @@ function AllProperties({ role }) {
                                   }}
                                 >
                                   Add
-                                </button>
+                                </Button>
                               </div>
                             </div>
                           </dialog>
@@ -458,7 +456,7 @@ function AllProperties({ role }) {
                             onClick={() =>
                               router.push(`/all-property/${property.id}/edit`)
                             }
-                            className="text-indigo-600 hover:text-indigo-900 mr-4"
+                            className="text-[#5F259F] hover:text-[#5f2eb1] mr-4"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -506,8 +504,8 @@ function AllProperties({ role }) {
                                 </p>
 
                                 <div className="flex flex-wrap justify-end gap-3">
-                                  <button
-                                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+                                  <Button
+                                    variant="outline"
                                     onClick={() =>
                                       document
                                         .getElementById(
@@ -517,9 +515,9 @@ function AllProperties({ role }) {
                                     }
                                   >
                                     Cancel
-                                  </button>
-                                  <button
-                                    className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
+                                  </Button>
+                                  <Button
+                                    variant="destructive"
                                     onClick={async () => {
                                       await deleteProperty(property.id);
                                       document
@@ -530,7 +528,7 @@ function AllProperties({ role }) {
                                     }}
                                   >
                                     Delete
-                                  </button>
+                                  </Button>
                                 </div>
                               </div>
                             </dialog>
@@ -547,14 +545,13 @@ function AllProperties({ role }) {
                     )}
                     {role === user_role.PROPERTY_OWNER && (
                       <td>
-                        <button
-                          className="bg-indigo-600 hover:bg-indigo-900 text-white px-2 py-1 rounded-md"
+                        <Button
                           onClick={() =>
                             router.push(`/all-property/${property.id}/rooms`)
                           }
                         >
                           Edit
-                        </button>
+                        </Button>
                       </td>
                     )}
                   </tr>

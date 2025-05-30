@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { property_image_type, Loader } from "ui";
+import { property_image_type, Loader, occupancy_type } from "ui";
 import toast from "react-hot-toast";
 import { apiService } from "auth/services/apiService";
 
@@ -9,6 +9,7 @@ export default function EditMedia({ propertyId }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [propertyMedia, setPropertyMedia] = useState([]);
+  const [propertyRooms, setPropertyRooms] = useState([]);
 
   // Fetch property data
   const fetchProperty = async () => {
@@ -27,6 +28,10 @@ export default function EditMedia({ propertyId }) {
         // Set property media if available
         if (data.data.images && Array.isArray(data.data.images)) {
           setPropertyMedia(data.data.images);
+        }
+        if (data.data.rooms && Array.isArray(data.data.rooms)) {
+          setPropertyRooms(data.data.rooms);
+          console.log(data.data.rooms);
         }
       }
     } catch (error) {
@@ -514,19 +519,28 @@ export default function EditMedia({ propertyId }) {
                               placeholder="Title"
                               className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
                             />
-                            <input
-                              type="text"
-                              value={media.tag || ""}
-                              onChange={(e) =>
-                                handleNewMediaMetadata(
-                                  index,
-                                  "tag",
-                                  e.target.value
-                                )
-                              }
-                              placeholder="Tag"
-                              className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-                            />
+                            <div>
+                              <input
+                                type="text"
+                                value={media.tag || ""}
+                                list="occupancyTypes"
+                                onChange={(e) =>
+                                  handleNewMediaMetadata(
+                                    index,
+                                    "tag",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Tag"
+                                className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                              />
+                              <datalist id="occupancyTypes">
+                                {propertyRooms
+                                  .map((type, idx) => (
+                                    <option key={idx} value={type.name} />
+                                  ))}
+                              </datalist>
+                            </div>
                             <input
                               type="number"
                               value={media.order === null ? "" : media.order}
@@ -648,19 +662,28 @@ export default function EditMedia({ propertyId }) {
                               placeholder="Title"
                               className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
                             />
-                            <input
-                              type="text"
-                              value={media.tag || ""}
-                              onChange={(e) =>
-                                handleMediaMetadata(
-                                  index,
-                                  "tag",
-                                  e.target.value
-                                )
-                              }
-                              placeholder="Tag"
-                              className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-                            />
+                            <div>
+                              <input
+                                type="text"
+                                value={media.tag || ""}
+                                list="occupancyTypes"
+                                onChange={(e) =>
+                                  handleMediaMetadata(
+                                    index,
+                                    "tag",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Tag"
+                                className="block w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                              />
+                              <datalist id="occupancyTypes">
+                                {propertyRooms
+                                  .map((type, idx) => (
+                                    <option key={idx} value={type.name} />
+                                  ))}
+                              </datalist>
+                            </div>
                             <input
                               type="number"
                               value={media.order === null ? "" : media.order}

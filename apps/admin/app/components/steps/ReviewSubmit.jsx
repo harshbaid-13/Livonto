@@ -51,13 +51,15 @@ export default function ReviewSubmit({ formData }) {
     formData?.rooms?.reduce(
       (sum, room) =>
         sum +
-        (room.occupancyType === occupancy_type.SINGLE
+        (room.occupancyType === occupancy_type.SINGLE_SHARING
           ? 1
-          : room.occupancyType === occupancy_type.DOUBLE
+          : room.occupancyType === occupancy_type.DOUBLE_SHARING
             ? 2
-            : room.occupancyType === occupancy_type.TRIPLE
+            : room.occupancyType === occupancy_type.TRIPLE_SHARING
               ? 3
-              : Number(room.numberOfBeds)) *
+              : room.occupancyType === occupancy_type.FOUR_SHARING
+                ? 4
+                : Number(room.numberOfBeds)) *
           Number(room.numberOfRooms),
       0
     ) || 0;
@@ -65,13 +67,15 @@ export default function ReviewSubmit({ formData }) {
     formData?.rooms?.reduce(
       (sum, room) =>
         sum +
-        (room.occupancyType === occupancy_type.SINGLE
+        (room.occupancyType === occupancy_type.SINGLE_SHARING
           ? 1
-          : room.occupancyType === occupancy_type.DOUBLE
+          : room.occupancyType === occupancy_type.DOUBLE_SHARING
             ? 2
-            : room.occupancyType === occupancy_type.TRIPLE
+            : room.occupancyType === occupancy_type.TRIPLE_SHARING
               ? 3
-              : Number(room.numberOfBeds)) *
+              : room.occupancyType === occupancy_type.FOUR_SHARING
+                ? 4
+                : Number(room.numberOfBeds)) *
           Number(room.numberOfAvailableRooms),
       0
     ) || 0;
@@ -113,14 +117,14 @@ export default function ReviewSubmit({ formData }) {
                   {formData.preferredTenants.replace(/_/g, " ")}
                 </dd>
               </div>
-              <div>
+              {/* <div>
                 <dt className="text-sm font-medium text-gray-500">
                   Operating Since
                 </dt>
                 <dd className="mt-1 text-sm text-gray-900">
                   {formData.operatingSince}
                 </dd>
-              </div>
+              </div> */}
               <div>
                 <dt className="text-sm font-medium text-gray-500">
                   Security Deposit

@@ -25,9 +25,7 @@ function NavbarAdmin({ headline }) {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/">
-              <h1 className="text-3xl font-bold text-[#5F259F] hover:text-[#6f2eb8] transition-colors">
-                {`Livonto ${headline}`}
-              </h1>
+              <img src="logo.png" alt="" className="w-36"/>
             </Link>
           </div>
           <div className="flex items-center gap-8">

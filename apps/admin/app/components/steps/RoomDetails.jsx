@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 export default function RoomDetails({ formData, updateFormData }) {
   const [newRoom, setNewRoom] = useState({
     occupancyType: "",
+    name: "",
     rent: 0,
     numberOfBeds: 0,
     numberOfRooms: 0,
@@ -76,6 +77,7 @@ export default function RoomDetails({ formData, updateFormData }) {
       });
       setNewRoom({
         occupancyType: "",
+        name: "",
         rent: 0,
         numberOfBeds: 0,
         numberOfRooms: 0,
@@ -119,8 +121,13 @@ export default function RoomDetails({ formData, updateFormData }) {
                     Occupancy
                   </p>
                   <p className="text-sm text-gray-500">
-                    ₹{room.rent}/month{" "}
-                    {room.roomDimension && `• ${room.roomDimension}`}
+                    Name: {room.name}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                  Rent: ₹{room.rent}/month{" "}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Room Dimensions: {room.roomDimension || "Not Specified"}
                   </p>
                   <p className="text-sm text-gray-500">
                     {room.numberOfAvailableRooms &&
@@ -177,14 +184,17 @@ export default function RoomDetails({ formData, updateFormData }) {
                   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-gray-700"
                 >
                   <option value="">Select type</option>
-                  <option value={occupancy_type.SINGLE}>
-                    {occupancy_type.SINGLE}
+                  <option value={occupancy_type.SINGLE_SHARING}>
+                    {occupancy_type.SINGLE_SHARING}
                   </option>
-                  <option value={occupancy_type.DOUBLE}>
-                    {occupancy_type.DOUBLE}
+                  <option value={occupancy_type.DOUBLE_SHARING}>
+                    {occupancy_type.DOUBLE_SHARING}
                   </option>
-                  <option value={occupancy_type.TRIPLE}>
-                    {occupancy_type.TRIPLE}
+                  <option value={occupancy_type.TRIPLE_SHARING}>
+                    {occupancy_type.TRIPLE_SHARING}
+                  </option>
+                  <option value={occupancy_type.FOUR_SHARING}>
+                    {occupancy_type.FOUR_SHARING}
                   </option>
                   <option value={occupancy_type.OTHERS}>
                     {occupancy_type.OTHERS}
@@ -209,6 +219,23 @@ export default function RoomDetails({ formData, updateFormData }) {
                   />
                 </div>
               )}
+              <div>
+                <label
+                  htmlFor="name"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Room Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value={newRoom.name}
+                  onChange={handleNewRoomChange}
+                  placeholder="e.g., Single Sharing AC Room"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                />
+              </div>
               <div>
                 <label
                   htmlFor="rent"
@@ -253,7 +280,7 @@ export default function RoomDetails({ formData, updateFormData }) {
                   htmlFor="numberOfRooms"
                   className="block text-sm font-medium text-gray-700"
                 >
-                  Total Number of Rooms *
+                  Total Number of Beds *
                 </label>
                 <input
                   type="number"
@@ -269,7 +296,7 @@ export default function RoomDetails({ formData, updateFormData }) {
                   htmlFor="numberOfAvailableRooms"
                   className="block text-sm font-medium text-gray-700"
                 >
-                  Number of Available Rooms *
+                  Number of Available Beds *
                 </label>
                 <input
                   type="number"

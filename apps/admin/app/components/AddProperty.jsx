@@ -38,7 +38,7 @@ export default function AddProperty() {
           availableFor: property_availability.BOTH,
           preferredTenants: preferred_tenants.ANYONE,
           operatingSince: String(new Date().getFullYear()),
-          depositAmount: 0,
+          depositAmount: "No Deposit",
           noticePeriod: 0,
           noticePeriodUnit: "days",
           address: "",

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { occupancy_type } from "ui/lib/enums";
 import toast from "react-hot-toast";
@@ -8,12 +8,14 @@ import { Loader } from "./Loader";
 
 function EditRooms({ propertyId }) {
   const router = useRouter();
+  const editRoomRef = useRef(null);
   const [rooms, setRooms] = useState(null);
   const [loading, setLoading] = useState(false);
   const [editRoom, setEditRoom] = useState(null);
   const [commonAmenities, setCommonAmenities] = useState([]);
   const [newRoom, setNewRoom] = useState({
     occupancyType: "",
+    name: "",
     rent: 0,
     numberOfBeds: 0,
     numberOfRooms: 0,
@@ -22,7 +24,6 @@ function EditRooms({ propertyId }) {
     roomAmenities: [],
   });
   const [showAddRoom, setShowAddRoom] = useState(false);
-
   // Fetch property data
   const fetchProperty = async () => {
     setLoading(true);
@@ -85,6 +86,7 @@ function EditRooms({ propertyId }) {
     // Basic validation
     if (
       !editRoom.occupancyType ||
+      !editRoom.name ||
       !editRoom.rent ||
       !editRoom.numberOfRooms ||
       !editRoom.numberOfAvailableRooms
@@ -164,6 +166,7 @@ function EditRooms({ propertyId }) {
     // Basic validation
     if (
       !newRoom.occupancyType ||
+      !newRoom.name ||
       !newRoom.rent ||
       !newRoom.numberOfRooms ||
       !newRoom.numberOfAvailableRooms
@@ -196,6 +199,7 @@ function EditRooms({ propertyId }) {
       toast.success("Room added successfully");
       setNewRoom({
         occupancyType: "",
+        name: "",
         rent: 0,
         numberOfBeds: 0,
         numberOfRooms: 0,
@@ -223,6 +227,13 @@ function EditRooms({ propertyId }) {
   };
 
   console.log(rooms);
+
+  // Add this useEffect after your other hooks
+  useEffect(() => {
+    if (editRoom && editRoomRef.current) {
+      editRoomRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [editRoom]);
 
   return (
     <>
@@ -259,8 +270,14 @@ function EditRooms({ propertyId }) {
                           Occupancy
                         </p>
                         <p className="text-sm text-gray-500">
-                          ₹{room.rent}/month{" "}
-                          {room.roomDimension && `• ${room.roomDimension}`}
+                          Name: {room.name}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          Rent: ₹{room.rent}/month{" "}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          Room Dimensions:{" "}
+                          {room.roomDimension || "Not Specified"}
                         </p>
                         <p className="text-sm text-gray-500">
                           {room.numberOfAvailableRooms &&
@@ -366,6 +383,23 @@ function EditRooms({ propertyId }) {
                       )}
                       <div>
                         <label
+                          htmlFor="name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Room Name
+                        </label>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          value={newRoom.name}
+                          onChange={handleNewRoomChange}
+                          placeholder="e.g., Single Sharing AC Room"
+                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                        />
+                      </div>
+                      <div>
+                        <label
                           htmlFor="rent"
                           className="block text-sm font-medium text-gray-700"
                         >
@@ -408,7 +442,7 @@ function EditRooms({ propertyId }) {
                           htmlFor="numberOfRooms"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Total Number of Rooms *
+                          Total Number of Beds *
                         </label>
                         <input
                           type="number"
@@ -424,7 +458,7 @@ function EditRooms({ propertyId }) {
                           htmlFor="numberOfAvailableRooms"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Number of Available Rooms *
+                          Number of Available Beds *
                         </label>
                         <input
                           type="number"
@@ -475,7 +509,7 @@ function EditRooms({ propertyId }) {
 
                 {/* Edit Room Form */}
                 {editRoom && (
-                  <div className="bg-gray-50 p-4 rounded-lg">
+                  <div className="bg-gray-50 p-4 rounded-lg" ref={editRoomRef}>
                     <h3 className="text-lg font-medium text-gray-900 mb-4">
                       Update Room Configuration
                     </h3>
@@ -532,6 +566,23 @@ function EditRooms({ propertyId }) {
                       )}
                       <div>
                         <label
+                          htmlFor="name"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Room Name
+                        </label>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          value={editRoom.name}
+                          onChange={handleEditRoomChange}
+                          placeholder="e.g., Single Sharing AC Room"
+                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                        />
+                      </div>
+                      <div>
+                        <label
                           htmlFor="rent"
                           className="block text-sm font-medium text-gray-700"
                         >
@@ -574,7 +625,7 @@ function EditRooms({ propertyId }) {
                           htmlFor="numberOfRooms"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Total Number of Rooms *
+                          Total Number of Beds *
                         </label>
                         <input
                           type="number"
@@ -590,7 +641,7 @@ function EditRooms({ propertyId }) {
                           htmlFor="numberOfAvailableRooms"
                           className="block text-sm font-medium text-gray-700"
                         >
-                          Number of Available Rooms *
+                          Number of Available Beds *
                         </label>
                         <input
                           type="number"
