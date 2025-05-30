@@ -46,9 +46,10 @@ const property_status = {
 Object.freeze(property_status)
 
 const occupancy_type = {
-  SINGLE: "SINGLE",
-  DOUBLE: "DOUBLE",
-  TRIPLE: "TRIPLE",
+  SINGLE_SHARING: "SINGLE_SHARING",
+  DOUBLE_SHARING: "DOUBLE_SHARING",
+  TRIPLE_SHARING: "TRIPLE_SHARING",
+  FOUR_SHARING: "FOUR_SHARING",
   OTHERS: "OTHERS",
 }
 

@@ -44,9 +44,10 @@ enum property_status {
 }
 
 enum occupancy_type {
-  SINGLE
-  DOUBLE
-  TRIPLE
+  SINGLE_SHARING
+  DOUBLE_SHARING
+  TRIPLE_SHARING
+  FOUR_SHARING
   OTHERS
 }
 
