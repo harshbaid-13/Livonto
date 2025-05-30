@@ -11,7 +11,7 @@ const useAuthStore = create((set, get) => ({
   hydrate: async () => {
     try {
       const token = Cookies.get("token");
-      if (!token) return;
+      if (!token) {set({ isHydrated: true });return;}
 
       set({ token });
 
@@ -63,27 +63,27 @@ const useAuthStore = create((set, get) => ({
 
       return { success: true };
     } catch (error) {
+      console.error("Login error:", error);
       get().logout();
       return { success: false, error: error.message };
     }
   },
 
   logout: () => {
-    Cookies.remove("token", { path: "/" });
+    Cookies.remove("token", {
+      path: "/",
+      domain: process.env.NODE_ENV === "production" ? ".livonto.in" : undefined,
+    });
     set({ user: null, token: null, isHydrated: false });
   },
 
   googleLogin: async (token) => {
     try {
-      // Set the token directly (it comes from the OAuth callback)
       Cookies.set("token", token, {
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "None" : "lax",
+        domain: process.env.NODE_ENV === "production" ? ".livonto.in" : undefined,
         path: "/",
-        domain:
-          process.env.NODE_ENV === "production"
-            ? "harshs-projects-d2120a3f.vercel.app"
-            : undefined,
       });
 
       set({ token });
@@ -100,6 +100,7 @@ const useAuthStore = create((set, get) => ({
       set({ user: userData.data });
       return { success: true };
     } catch (error) {
+      console.error("Google login error:", error);
       get().logout();
       return { success: false, error: error.message };
     }
