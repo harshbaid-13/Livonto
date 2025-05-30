@@ -43,14 +43,11 @@ const useAuthStore = create((set, get) => ({
       if (error) throw new Error(error.message);
 
       Cookies.set("token", data.token, {
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        domain:
-          process.env.NODE_ENV === "production"
-            ? "harshs-projects-d2120a3f.vercel.app"
-            : undefined,
-      });
+          secure: process.env.NODE_ENV === "production",
+          sameSite: process.env.NODE_ENV === "production" ? "None" : "lax",
+          domain: process.env.NODE_ENV === "production" ? ".livonto.in" : undefined,
+          path: "/",
+        });
 
       set({ token: data.token });
 
