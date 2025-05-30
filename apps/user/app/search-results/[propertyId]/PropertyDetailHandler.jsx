@@ -5,7 +5,7 @@ import Image from "next/image";
 import Rating from "@mui/material/Rating";
 import BookVisit from "../../components/BookVisit";
 import { useParams } from "next/navigation";
-import { BookOpen, Share2 } from "lucide-react";
+import { BookOpen, DeleteIcon, LucideDelete, Share2 } from "lucide-react";
 import { apiService } from "auth/services/apiService";
 import { toast } from "react-hot-toast";
 import { Loader } from "ui";
@@ -141,6 +141,7 @@ export default function PropertyDetails() {
       } else {
         toast.success("Review deleted successfully!");
         setReviews(reviews.filter((review) => review.id !== reviewId));
+        fetchReviews();
       }
     } catch (error) {
       console.error("Error deleting review:", error);
@@ -204,7 +205,7 @@ export default function PropertyDetails() {
       ) : (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Property Title and Location */}
-          <div className="flex justify-between items-start mb-8">
+          <div className="flex md:flex-row flex-col justify-between items-center mb-8 gap-4">
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
@@ -225,41 +226,12 @@ export default function PropertyDetails() {
                 {property?.description}
               </p>
             </div>
-            <div className="flex flex-col gap-4">
-              <button
-                onClick={handleBookVisit}
-                className="px-6 py-2 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors w-48"
-              >
-                Book a Visit
-              </button>
-              <button
-                className="text-[#5F259F] hover:text-[#4a1d7a] flex items-center gap-1 justify-end w-full"
-                onClick={() =>
-                  window.open(property?.googleMapLocation, "_blank")
-                }
-              >
-                View on Map
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-              </button>
-            </div>
+            <button
+              onClick={handleBookVisit}
+              className="px-6 py-2 w-full md:w-48 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors"
+            >
+              Book a Visit
+            </button>
           </div>
 
           {/* Image Gallery */}
@@ -268,30 +240,30 @@ export default function PropertyDetails() {
               Property Images
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="col-span-3 relative rounded-xl overflow-hidden">
-              {property?.images && property.images.length > 0 ? (
-                <>
-                  <div className="relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden">
-                    {property.images[selectedImage].type === "VIDEO" ? (
-                      <video
-                        src={property.images[selectedImage].url}
-                        controls
-                        className="w-full h-full object-cover rounded-xl"
-                        autoPlay
-                        loop
-                        muted
-                      />
-                    ) : (
-                      <Image
-                        src={property.images[selectedImage].url}
-                        alt={property.images[selectedImage].title || "Property"}
-                        fill
-                        className="object-cover rounded-xl"
-                      />
-                    )}
-                  </div>
+              <div className="col-span-3 relative rounded-xl overflow-hidden">
+                {property?.images && property.images.length > 0 ? (
+                  <>
+                    <div className="relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden">
+                      {property.images[selectedImage].type === "VIDEO" ? (
+                        <video
+                          src={property.images[selectedImage].url}
+                          controls
+                          className="w-full h-full object-cover rounded-xl"
+                          autoPlay
+                          loop
+                          muted
+                        />
+                      ) : (
+                        <Image
+                          src={property.images[selectedImage].url}
+                          alt={property.images[selectedImage].title || "Property"}
+                          fill
+                          className="object-cover rounded-xl"
+                        />
+                      )}
+                    </div>
 
-                  {/* <div className="bg-white p-4 shadow-sm">
+                    {/* <div className="bg-white p-4 shadow-sm">
                     <h3 className="text-lg font-medium text-gray-900">
                       {property.images[selectedImage].title || "Untitled"}
                     </h3>
@@ -301,87 +273,86 @@ export default function PropertyDetails() {
                       </p>
                     )}
                   </div> */}
-                </>
-              ) : (
-                <div className="h-[150px] flex items-center justify-center bg-gray-200 rounded-xl">
-                  <p className="text-gray-500">Sorry, No media available!</p>
-                </div>
-              )}
-            </div>
+                  </>
+                ) : (
+                  <div className="h-[150px] flex items-center justify-center bg-gray-200 rounded-xl">
+                    <p className="text-gray-500">Sorry, No media available!</p>
+                  </div>
+                )}
+              </div>
 
-            <div className="col-span-1 w-full mx-auto">
-              <div className="grid grid-cols-2 gap-4 pb-4">
-                {property?.images &&
-                  property.images.length > 0 &&
-                  property.images.map((media, index) => (
-                    <div
-                      key={media.id}
-                      className={`relative w-full cursor-pointer rounded-lg overflow-hidden group ${
-                        selectedImage === index
+              <div className="col-span-1 w-full mx-auto">
+                <div className="pl-10 md:pl-0 flex md:grid w-full grid-cols-2 gap-x-4 md:gap-y-2 md:gap-x-1 overflow-x-scroll md:overflow-x-hidden md:overflow-y-scroll md:h-[500px] no-scrollbar">
+                  {property?.images &&
+                    property.images.length > 0 &&
+                    property.images.map((media, index) => (
+                      <div
+                        key={media.id}
+                        className={`relative h-[72px] aspect-video cursor-pointer rounded-lg group ${selectedImage === index
                           ? "bg-[#5F259F] bg-opacity-80"
                           : "hover:bg-[#5F259F] hover:bg-opacity-80"
-                      }`}
-                      style={{ aspectRatio: '16/9' }}
-                      onClick={() => setSelectedImage(index)}
-                    >
-                      {media.type === "VIDEO" ? (
-                        <>
-                          <Image
-                            src={
-                              media.url.replace(/\.mp4$/, ".jpg") ||
-                              "/video-thumbnail.jpg"
-                            }
-                            alt={media.title || `Video ${index + 1}`}
-                            fill
-                            className="object-cover"
-                          />
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#5F259F] opacity-0 group-hover:opacity-80 transition-opacity">
-                            <p className="text-white text-sm">
-                              {media.title || `Video ${index + 1}`}
-                            </p>
-                          </div>
-                          <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 group-hover:bg-opacity-30 transition-opacity">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-10 w-10 text-white"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <Image
-                            src={media.url}
-                            alt={media.title || `Property view ${index + 1}`}
-                            fill
-                            className="object-cover"
-                          />
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#5F259F] opacity-0 group-hover:opacity-80 transition-opacity">
-                            <p className="text-white text-sm">
-                              {media.title || `View ${index + 1}`}
-                            </p>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
+                          }`}
+                        style={{ aspectRatio: '16/9' }}
+                        onClick={() => setSelectedImage(index)}
+                      >
+                        {media.type === "VIDEO" ? (
+                          <>
+                            <Image
+                              src={
+                                media.url.replace(/\.mp4$/, ".jpg") ||
+                                "/video-thumbnail.jpg"
+                              }
+                              alt={media.title || `Video ${index + 1}`}
+                              fill
+                              className="object-cover"
+                            />
+                            <div className={"absolute inset-0 flex items-center justify-center bg-[#5F259F] group-hover:opacity-80 transition-opacity " + (selectedImage === index ? " opacity-80" : " opacity-0")}>
+                              <p className="text-white text-sm">
+                                {media.title || `Video ${index + 1}`}
+                              </p>
+                            </div>
+                            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 group-hover:bg-opacity-30 transition-opacity">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-10 w-10 text-white"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                                />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <Image
+                              src={media.url}
+                              alt={media.title || `Property view ${index + 1}`}
+                              fill
+                              className="object-cover"
+                            />
+                            <div className={"absolute inset-0 flex items-center justify-center bg-[#5F259F] group-hover:opacity-80 transition-opacity " + (selectedImage === index ? " opacity-80" : " opacity-0")}>
+                              <p className="text-white text-sm">
+                                {media.title || `View ${index + 1}`}
+                              </p>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                </div>
               </div>
-            </div>
             </div>
           </div>
 
@@ -389,7 +360,7 @@ export default function PropertyDetails() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
             <div>
               <p className="text-gray-500 mb-1">Deposit Amount</p>
-              <p className="font-medium">₹{property?.depositAmount || "-"}</p>
+              <p className="font-medium">{property?.depositAmount || "-"}</p>
             </div>
             <div>
               <p className="text-gray-500 mb-1">Gate Closing Time</p>
@@ -431,11 +402,11 @@ export default function PropertyDetails() {
               <p className="text-gray-500 mb-1">Preferred Tenants</p>
               <p className="font-medium">{property?.preferredTenants || "-"}</p>
             </div>
-            
+
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-            
+
             <div>
               <p className="text-gray-500 mb-1">Total Number of Beds</p>
               <p className="font-medium">{property?.totalBeds || "-"}</p>
@@ -494,17 +465,26 @@ export default function PropertyDetails() {
                       key={index}
                       className="border rounded-lg overflow-hidden"
                     >
+
+
+
+
+
                       <div className="relative h-48 w-full">
-                        <Image
-                          src={room.image || "/room.jpg"}
-                          alt={room.occupancyType}
-                          fill
-                          className="object-cover"
-                        />
-                        <div className="absolute bottom-2 left-2 bg-white/80 px-2 py-1 rounded text-sm">
-                          5 Photos
-                        </div>
+                        <RoomMediaCarousel property={property} room={room} />
                       </div>
+
+
+
+
+
+
+
+
+
+
+
+
                       <div className="p-4">
                         <h3 className="text-xl font-semibold mb-2">
                           {room.occupancyType}
@@ -580,29 +560,30 @@ export default function PropertyDetails() {
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   Amenities
                 </h2>
-                <div className="grid grid-cols-3 gap-4">
-                  {property?.propertyAmenities?.map((amenityId, index) => {
-                    // Find matching amenity from amenitiesList using the ID
-                    const matchingAmenity = amenitiesList.find(
-                      (amenity) => amenity.id === amenityId
-                    );
+                {(!property?.propertyAmenities || property.propertyAmenities.length == 0) ? "No amenities" :
+                  <div className="grid grid-cols-3 gap-4">
+                    {property?.propertyAmenities?.map((amenityId, index) => {
+                      // Find matching amenity from amenitiesList using the ID
+                      const matchingAmenity = amenitiesList.find(
+                        (amenity) => amenity.id === amenityId
+                      );
 
-                    return matchingAmenity ? (
-                      <div
-                        key={index}
-                        className="flex flex-col items-center text-gray-600 dark:text-gray-400"
-                      >
-                        <img
-                          src={`/${matchingAmenity.svgIcon}`}
-                          alt={matchingAmenity.name}
-                          width="40"
-                          height="40"
-                        />
-                        <span className="mt-2">{matchingAmenity.name}</span>
-                      </div>
-                    ) : null;
-                  })}
-                </div>
+                      return matchingAmenity ? (
+                        <div
+                          key={index}
+                          className="flex flex-col items-center justify-center text-gray-600 dark:text-gray-400"
+                        >
+                          <img
+                            src={`/${matchingAmenity.svgIcon}`}
+                            alt={matchingAmenity.name}
+                            width="40"
+                            height="40"
+                          />
+                          <span className="mt-2 text-center">{matchingAmenity.name}</span>
+                        </div>
+                      ) : null;
+                    })}
+                  </div>}
               </div>
 
               {/* Rules Section */}
@@ -610,29 +591,30 @@ export default function PropertyDetails() {
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   House Rules
                 </h2>
-                <div className="grid grid-cols-3 gap-4">
-                  {property?.propertyHouseRules?.map((ruleId, index) => {
-                    // Find matching rule from houseRulesList using the ID
-                    const matchingRule = houseRulesList.find(
-                      (rule) => rule.id === ruleId
-                    );
+                {(!property?.propertyHouseRules || property.propertyHouseRules.length == 0) ? "No house rules" :
+                  <div className="grid grid-cols-3 gap-4">
+                    {property?.propertyHouseRules?.map((ruleId, index) => {
+                      // Find matching rule from houseRulesList using the ID
+                      const matchingRule = houseRulesList.find(
+                        (rule) => rule.id === ruleId
+                      );
 
-                    return matchingRule ? (
-                      <div
-                        key={index}
-                        className="flex flex-col items-center text-gray-600 dark:text-gray-400"
-                      >
-                        <img
-                          src={`/${matchingRule.svgIcon}`}
-                          alt={matchingRule.rule}
-                          width="40"
-                          height="40"
-                        />
-                        <span className="mt-2">{matchingRule.rule}</span>
-                      </div>
-                    ) : null;
-                  })}
-                </div>
+                      return matchingRule ? (
+                        <div
+                          key={index}
+                          className="flex flex-col items-center text-gray-600 dark:text-gray-400"
+                        >
+                          <img
+                            src={`/${matchingRule.svgIcon}`}
+                            alt={matchingRule.rule}
+                            width="40"
+                            height="40"
+                          />
+                          <span className="mt-2">{matchingRule.rule}</span>
+                        </div>
+                      ) : null;
+                    })}
+                  </div>}
               </div>
             </div>
 
@@ -682,34 +664,36 @@ export default function PropertyDetails() {
 
                 {/* Add Review Section */}
                 <div className="mb-8">
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-                    Write a Review
-                  </h3>
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      Rating
-                    </label>
-                    <div className="flex items-center">
-                      <Rating
-                        name="rating"
-                        value={reviewRating}
-                        onChange={(event, newValue) =>
-                          setReviewRating(newValue)
-                        }
-                        precision={1}
-                        size="large"
-                        sx={{
-                          color: "#FFD700",
-                          "& .MuiRating-iconFilled": {
+                  {reviews.filter(rev => rev.userId === user?.id).length == 0 && <>
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                      Write a Review
+                    </h3>
+                    <div className="mb-4">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Rating
+                      </label>
+                      <div className="flex items-center">
+                        <Rating
+                          name="rating"
+                          value={reviewRating}
+                          onChange={(event, newValue) =>
+                            setReviewRating(newValue)
+                          }
+                          precision={1}
+                          size="large"
+                          sx={{
                             color: "#FFD700",
-                          },
-                          "& .MuiRating-iconHover": {
-                            color: "#FFD700",
-                          },
-                        }}
-                      />
+                            "& .MuiRating-iconFilled": {
+                              color: "#FFD700",
+                            },
+                            "& .MuiRating-iconHover": {
+                              color: "#FFD700",
+                            },
+                          }}
+                        />
+                      </div>
                     </div>
-                  </div>
+                  
                   <textarea
                     className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F259F] focus:border-transparent"
                     rows="4"
@@ -724,6 +708,7 @@ export default function PropertyDetails() {
                   >
                     {submitting ? "Submitting..." : "Submit Review"}
                   </button>
+                  </>}
                 </div>
 
                 {/* Reviews */}
@@ -731,8 +716,15 @@ export default function PropertyDetails() {
                   {reviews.map((review) => (
                     <div key={review.id} className="border-t pt-6">
                       <div className="flex items-center mb-2">
+                        <Image
+                          src={review.user.profileImage || "/logo.png"}
+                          alt={review.user.username || "Anonymous"}
+                          width={40}
+                          height={40}
+                          className="rounded-full mr-4"
+                        />
                         <div className="font-medium text-gray-900 dark:text-white">
-                          User
+                          {review.user.name || "Anonymous"}
                         </div>
                         <div className="flex text-yellow-400 ml-4">
                           {"★".repeat(review.rating)}
@@ -742,17 +734,32 @@ export default function PropertyDetails() {
                           {new Date(review.createdAt).toLocaleDateString()}
                         </div>
                       </div>
+                      <div className="flex gap-2 items-end ">
+
                       <p className="text-gray-600 dark:text-gray-400">
                         {review.review || "No written review"}
                       </p>
                       {user?.id === review.userId && (
                         <button
                           onClick={() => handleDeleteReview(review.id)}
-                          className="mt-2 text-red-500 hover:text-red-700 text-sm"
+                          className="mt-2 text-white flex px-2 py-1 rounded-md gap-1 bg-red-500 hover:bg-red-700 text-sm"
                         >
-                          Delete Review
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                              clipRule="evenodd"
+                            />
+                          </svg> Delete
                         </button>
                       )}
+                      </div>
+
                     </div>
                   ))}
                 </div>
@@ -769,4 +776,58 @@ export default function PropertyDetails() {
       )}
     </div>
   );
+}
+
+
+import 'keen-slider/keen-slider.min.css'
+import { useKeenSlider } from 'keen-slider/react'
+
+const RoomMediaCarousel = ({ property, room }) => {
+  const [sliderRef] = useKeenSlider({
+    loop: true,
+  })
+
+  const roomMedia = property.images.filter(
+    (media) => media.tag === room.name
+  )
+
+  if (roomMedia.length === 0) {
+    roomMedia.push({
+      url: '/room.jpg',
+      type: 'IMAGE',
+      title: 'No media available',
+    });
+  }
+
+  useEffect(() => {
+    console.log(property.images, room);
+  }, [])
+
+  return (
+    <div className="relative w-full h-48">
+      <div ref={sliderRef} className="keen-slider h-full">
+        {roomMedia.map((media, idx) => (
+          <div className="keen-slider__slide relative h-48 w-full" key={idx}>
+            {media.type === 'VIDEO' ? (
+              <video
+                src={media.url}
+                controls
+                className="aspect-video w-full h-full rounded"
+              />
+            ) : (
+              <Image
+                src={media.url}
+                alt={room.occupancyType}
+                fill
+                className="aspect-video rounded"
+              />
+            )}
+          </div>
+        ))}
+        <div className="absolute bottom-2 left-2 bg-white/80 px-2 py-1 rounded text-sm">
+          {roomMedia.length} {roomMedia.length > 1 ? 'Media' : 'Photo'}
+        </div>
+      </div>
+    </div>
+  )
 }
