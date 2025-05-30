@@ -9,11 +9,20 @@ import { FcGoogle } from "react-icons/fc";
 import { usePathname, useRouter } from "next/navigation";
 // import { apiService } from "auth/services/apiService";
 import { CircleUserRound, LogOutIcon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect } from "react";
 
 function Navbar() {
   const router = useRouter();
   const { token, logout, user } = useAuthStore();
   const pathname = usePathname();
+
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => {
+    setTheme("light");
+  }
+  , [theme, setTheme]);
 
   // useEffect(() => {
   //   const checkAuthAndFetchProfile = async () => {
@@ -80,7 +89,7 @@ function Navbar() {
 
           <div className="flex items-center space-x-3 sm:space-x-6">
             <div className="flex items-center">
-              <ModeToggle />
+              {/* <ModeToggle /> */}
             </div>
             {token && (
               <div className="flex items-center space-x-3 sm:space-x-6">
