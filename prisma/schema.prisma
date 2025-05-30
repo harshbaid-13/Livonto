@@ -146,6 +146,7 @@ model Property {
 
 model Room {
   id             String   @id @default(uuid())
+  name           String? @default("No name")
   propertyId     String
   occupancyType  occupancy_type?
   numberOfBeds   Int?
