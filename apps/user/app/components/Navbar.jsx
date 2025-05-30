@@ -126,8 +126,8 @@ function Navbar() {
                   className="flex items-center space-x-1 sm:space-x-2 p-2 sm:px-4 sm:py-2 rounded-md text-[#5F259F] bg-white border-[#5F259F] border-2 hover:bg-slate-100 font-medium transition-all duration-300 hover:shadow-lg text-xs sm:text-base"
                   onClick={handleGoogleSignIn}
                 >
-                  <FcGoogle className="h-4 w-4 sm:h-5 sm:w-5" />
-                  <span>Sign in with Google</span>
+                  {/* <FcGoogle className="h-4 w-4 sm:h-5 sm:w-5" /> */}
+                  <span>Sign in</span>
                 </button>
               )}
             </div>
