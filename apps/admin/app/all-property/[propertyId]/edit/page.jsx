@@ -1,12 +1,10 @@
-"use client";
-import EditProperty from "@/components/EditProperty";
-import { useParams } from "next/navigation";
-import { useProtectedRoute } from "auth/hooks/useProtectedRoute";
-import { user_role, Loader } from "ui";
+import { Suspense } from "react";
+import EditProperty from "./EditHandler";
 
-export default function EditPropertyPage() {
-  const { user, isLoading } = useProtectedRoute([user_role.ADMIN]);
-  const { propertyId } = useParams();
-  if (isLoading) return <Loader />;
-  return <EditProperty propertyId={propertyId} />;
+export default function EditPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <EditProperty />
+    </Suspense>
+  );
 }

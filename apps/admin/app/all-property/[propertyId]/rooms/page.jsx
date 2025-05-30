@@ -1,11 +1,10 @@
-"use client";
-import { EditRooms, user_role, Loader } from "ui";
-import { useProtectedRoute } from "auth/hooks/useProtectedRoute";
-import { useParams } from "next/navigation";
+import { Suspense } from "react";
+import RoomsHandler from "./RoomsHandler";
 
-export default function EditRoomsPage() {
-  const { user, isLoading } = useProtectedRoute([user_role.ADMIN]);
-  const { propertyId } = useParams();
-  if (isLoading) return <Loader />;
-  return <EditRooms propertyId={propertyId} />;
+export default function RoomsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <RoomsHandler />
+    </Suspense>
+  );
 }
