@@ -282,7 +282,7 @@ export default function PropertyDetails() {
               </div>
 
               <div className="col-span-1 w-full mx-auto">
-                <div className="pl-10 md:pl-0 flex md:grid w-full grid-cols-2 gap-x-4 md:gap-y-2 md:gap-x-1 overflow-x-scroll md:overflow-x-hidden md:overflow-y-scroll md:h-[500px] no-scrollbar">
+                <div className="pl-10 md:pl-0 flex md:grid w-full grid-cols-2 gap-x-4 md:gap-y-2 md:gap-x-1 overflow-x-scroll md:overflow-x-hidden md:overflow-y-scroll md:max-h-[500px] no-scrollbar">
                   {property?.images &&
                     property.images.length > 0 &&
                     property.images.map((media, index) => (
@@ -419,18 +419,14 @@ export default function PropertyDetails() {
             </div>
           </div>
           <div>
-            <div>
+            {property?.landmarks && property.landmarks.length > 0 && <div>
               <p className="text-gray-500 mb-1">Landmarks</p>
               <ul className="list-disc pl-5">
-                {property?.landmarks && property.landmarks.length > 0 ? (
-                  property.landmarks.map((landmark, index) => (
-                    <li key={index} className="font-medium">{landmark}</li>
-                  ))
-                ) : (
-                  <li className="font-medium">-</li>
-                )}
+                {property.landmarks.map((landmark, index) => (
+                  <li key={index} className="font-medium">{landmark}</li>
+                ))}
               </ul>
-            </div>
+            </div>}
           </div>
 
           {/* Property Details */}
@@ -495,17 +491,25 @@ export default function PropertyDetails() {
                               ₹{room.rent}
                             </div>
                           </div>
-                          <div className="flex justify-between">
+                          {/* <div className="flex justify-between">
                             <span className="text-gray-600">
                               Room Dimension
                             </span>
                             <span className="font-medium">
                               {room.roomDimension || "-"}
                             </span>
-                          </div>
-                          <div className="flex justify-between">
+                          </div> */
+                          /* <div className="flex justify-between">
                             <span className="text-gray-600">
                               Rooms Available
+                            </span>
+                            <span className="font-medium">
+                              {room.numberOfAvailableRooms}
+                            </span>
+                          </div> */}
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">
+                              Beds Available
                             </span>
                             <span className="font-medium">
                               {room.numberOfAvailableRooms}
@@ -513,10 +517,10 @@ export default function PropertyDetails() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-gray-600">
-                              Beds Available
+                              Total Beds
                             </span>
                             <span className="font-medium">
-                              {room.numberOfBeds}
+                              {room.numberOfRooms} 
                             </span>
                           </div>
                           <div>
@@ -602,7 +606,7 @@ export default function PropertyDetails() {
                       return matchingRule ? (
                         <div
                           key={index}
-                          className="flex flex-col items-center text-gray-600 dark:text-gray-400"
+                          className="flex flex-col items-center justify-center text-gray-600 dark:text-gray-400"
                         >
                           <img
                             src={`/${matchingRule.svgIcon}`}
@@ -610,7 +614,7 @@ export default function PropertyDetails() {
                             width="40"
                             height="40"
                           />
-                          <span className="mt-2">{matchingRule.rule}</span>
+                          <span className="mt-2 text-center">{matchingRule.rule}</span>
                         </div>
                       ) : null;
                     })}
@@ -621,13 +625,13 @@ export default function PropertyDetails() {
             {/* Reviews Section */}
             <div className="lg:col-span-2 space-y-8">
               <div className="border-t pt-8">
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-y-2 mb-6">
                   <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
                     Ratings and reviews
                   </h2>
-                  <span className="text-sm text-gray-500">
+                  <div className="text-sm text-gray-500">
                     Ratings and reviews are verified
-                  </span>
+                  </div>
                 </div>
 
                 {/* Rating Overview */}
@@ -693,21 +697,21 @@ export default function PropertyDetails() {
                         />
                       </div>
                     </div>
-                  
-                  <textarea
-                    className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F259F] focus:border-transparent"
-                    rows="4"
-                    placeholder="Share your experience..."
-                    value={reviewText}
-                    onChange={(e) => setReviewText(e.target.value)}
-                  ></textarea>
-                  <button
-                    className="mt-4 px-6 py-2 bg-[#5F259F] text-white rounded-lg hover:bg-[#4a1d7a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    onClick={handleSubmitReview}
-                    disabled={submitting}
-                  >
-                    {submitting ? "Submitting..." : "Submit Review"}
-                  </button>
+
+                    <textarea
+                      className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F259F] focus:border-transparent"
+                      rows="4"
+                      placeholder="Share your experience..."
+                      value={reviewText}
+                      onChange={(e) => setReviewText(e.target.value)}
+                    ></textarea>
+                    <button
+                      className="mt-4 px-6 py-2 bg-[#5F259F] text-white rounded-lg hover:bg-[#4a1d7a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={handleSubmitReview}
+                      disabled={submitting}
+                    >
+                      {submitting ? "Submitting..." : "Submit Review"}
+                    </button>
                   </>}
                 </div>
 
@@ -721,7 +725,7 @@ export default function PropertyDetails() {
                           alt={review.user.username || "Anonymous"}
                           width={40}
                           height={40}
-                          className="rounded-full mr-4"
+                          className="rounded-full aspect-square object-fill h-10 w-10 overflow-hidden mr-4"
                         />
                         <div className="font-medium text-gray-900 dark:text-white">
                           {review.user.name || "Anonymous"}
@@ -736,28 +740,28 @@ export default function PropertyDetails() {
                       </div>
                       <div className="flex gap-2 items-end ">
 
-                      <p className="text-gray-600 dark:text-gray-400">
-                        {review.review || "No written review"}
-                      </p>
-                      {user?.id === review.userId && (
-                        <button
-                          onClick={() => handleDeleteReview(review.id)}
-                          className="mt-2 text-white flex px-2 py-1 rounded-md gap-1 bg-red-500 hover:bg-red-700 text-sm"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
+                        <p className="text-gray-600 dark:text-gray-400">
+                          {review.review || "No written review"}
+                        </p>
+                        {user?.id === review.userId && (
+                          <button
+                            onClick={() => handleDeleteReview(review.id)}
+                            className="mt-2 text-white flex px-2 py-1 rounded-md gap-1 bg-red-500 hover:bg-red-700 text-sm"
                           >
-                            <path
-                              fillRule="evenodd"
-                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                              clipRule="evenodd"
-                            />
-                          </svg> Delete
-                        </button>
-                      )}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-5 w-5"
+                              viewBox="0 0 20 20"
+                              fill="currentColor"
+                            >
+                              <path
+                                fillRule="evenodd"
+                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                clipRule="evenodd"
+                              />
+                            </svg> Delete
+                          </button>
+                        )}
                       </div>
 
                     </div>

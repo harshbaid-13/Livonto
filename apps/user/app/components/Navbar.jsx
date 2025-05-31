@@ -81,7 +81,7 @@ function Navbar() {
         <div className="flex items-center justify-between h-16">
           <div>
             <Link href="/">
-              <img src="logo.png" alt="" className="w-36"/>
+              <img src="/logo.png" alt="" className="w-36"/>
             </Link>
           </div>
 
