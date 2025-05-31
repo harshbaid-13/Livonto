@@ -4,8 +4,8 @@ import { Profile, Loader, user_role } from "ui";
 import { useProtectedRoute } from "auth/hooks/useProtectedRoute";
 
 export default function MyProfilePage() {
-  const callbackUrl = window.location.pathname;
-  const { user, isLoading } = useProtectedRoute([user_role.USER], callbackUrl);
+  const callbackUrl = "/my-profile";
+  const { user, isLoading } = useProtectedRoute([user_role.USER], callbackUrl, user_role.USER);
 
   if (isLoading) {
     return <Loader />;
