@@ -2,7 +2,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import { Toaster } from "react-hot-toast";
-import { Footer, NavbarAdmin } from "ui";
+import { Footer, NavbarAdmin, WhatsAppButton } from "ui";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -20,6 +20,7 @@ export default async function RootLayout({ children }) {
         <Providers>
           <NavbarAdmin headline={"Admin"} />
           {children}
+          <WhatsAppButton />
         </Providers>
         <Toaster position="bottom-center" />
       </body>

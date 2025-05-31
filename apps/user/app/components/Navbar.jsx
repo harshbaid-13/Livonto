@@ -65,7 +65,7 @@ function Navbar() {
 
   const handleGoogleSignIn = () => {
     // sessionStorage.setItem("returnUrl", window.location.pathname);
-    const callbackUrl = window.location.pathname;
+    const callbackUrl = window.location.pathname + window.location.search;
     // window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google`;
     window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google?callbackUrl=${encodeURIComponent(callbackUrl)}`;
   };
