@@ -274,7 +274,7 @@ export default function MediaUpload({ formData, updateFormData }) {
                 />
                 <datalist id="occupancyTypes">
                   {formData?.rooms?.map((room, idx) => (
-                    <option key={idx} value={room.roomName} />
+                    <option key={idx} value={room.name} />
                   ))}
                 </datalist>
               </div>

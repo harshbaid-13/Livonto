@@ -10,7 +10,7 @@ export default function RoomDetails({ formData, updateFormData }) {
     numberOfBeds: 0,
     numberOfRooms: 0,
     numberOfAvailableRooms: 0,
-    roomDimension: "",
+    roomDimension: "Not Specified",
     roomAmenities: [],
   });
   const [commonAmenities, setCommonAmenities] = useState([]);
@@ -82,7 +82,7 @@ export default function RoomDetails({ formData, updateFormData }) {
         numberOfBeds: 0,
         numberOfRooms: 0,
         numberOfAvailableRooms: 0,
-        roomDimension: "",
+        roomDimension: "Not Specified",
         roomAmenities: [],
       });
     }
@@ -126,9 +126,9 @@ export default function RoomDetails({ formData, updateFormData }) {
                   <p className="text-sm text-gray-500">
                   Rent: ₹{room.rent}/month{" "}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  {/* <p className="text-sm text-gray-500">
                     Room Dimensions: {room.roomDimension || "Not Specified"}
-                  </p>
+                  </p> */}
                   <p className="text-sm text-gray-500">
                     {room.numberOfAvailableRooms &&
                       `${room.numberOfAvailableRooms} out of ${room.numberOfRooms} rooms are available`}
@@ -258,7 +258,7 @@ export default function RoomDetails({ formData, updateFormData }) {
                 </div>
               </div>
 
-              <div>
+              {/* <div>
                 <label
                   htmlFor="roomDimension"
                   className="block text-sm font-medium text-gray-700"
@@ -274,7 +274,7 @@ export default function RoomDetails({ formData, updateFormData }) {
                   placeholder="e.g., 12x10 ft"
                   className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
                 />
-              </div>
+              </div> */}
               <div>
                 <label
                   htmlFor="numberOfRooms"

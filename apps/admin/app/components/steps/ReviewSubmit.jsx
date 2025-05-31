@@ -49,34 +49,12 @@ export default function ReviewSubmit({ formData }) {
   }, []);
   const totalBeds =
     formData?.rooms?.reduce(
-      (sum, room) =>
-        sum +
-        (room.occupancyType === occupancy_type.SINGLE_SHARING
-          ? 1
-          : room.occupancyType === occupancy_type.DOUBLE_SHARING
-            ? 2
-            : room.occupancyType === occupancy_type.TRIPLE_SHARING
-              ? 3
-              : room.occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : Number(room.numberOfBeds)) *
-          Number(room.numberOfRooms),
+      (sum, room) => sum + Number(room.numberOfRooms),
       0
     ) || 0;
   const totalAvailableBeds =
     formData?.rooms?.reduce(
-      (sum, room) =>
-        sum +
-        (room.occupancyType === occupancy_type.SINGLE_SHARING
-          ? 1
-          : room.occupancyType === occupancy_type.DOUBLE_SHARING
-            ? 2
-            : room.occupancyType === occupancy_type.TRIPLE_SHARING
-              ? 3
-              : room.occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : Number(room.numberOfBeds)) *
-          Number(room.numberOfAvailableRooms),
+      (sum, room) => sum + Number(room.numberOfAvailableRooms),
       0
     ) || 0;
   return (
@@ -130,7 +108,7 @@ export default function ReviewSubmit({ formData }) {
                   Security Deposit
                 </dt>
                 <dd className="mt-1 text-sm text-gray-900">
-                  ₹{formData.depositAmount}
+                  {formData.depositAmount}
                 </dd>
               </div>
               <div>
@@ -291,7 +269,7 @@ export default function ReviewSubmit({ formData }) {
                             : room.occupancyType.charAt(0).toUpperCase() +
                               room.occupancyType.slice(1).toLowerCase()}{" "}
                           Occupancy - ₹{room.rent}/month
-                          {room.roomDimension && ` • ${room.roomDimension}`}
+                          {/* {room.roomDimension && ` • ${room.roomDimension}`} */}
                         </div>
                         <div className="text-sm text-gray-900">
                           {room.numberOfAvailableRooms &&

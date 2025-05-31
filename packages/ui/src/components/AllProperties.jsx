@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Loader } from "./Loader";
 import { Button } from "ui/button";
 
-function AllProperties({ role }) {
+function AllProperties({ role, limit=10 }) {
   const [properties, setProperties] = useState([]);
   const [users, setUsers] = useState([]);
   const [selectedManager, setSelectedManager] = useState();
@@ -44,7 +44,7 @@ function AllProperties({ role }) {
     setLoading(true);
     try {
       const response = await apiService({
-        url: "/property/all",
+        url: `/property/all?limit=${limit}`,
         method: "GET",
         params: { status: selectedStatus },
       });
