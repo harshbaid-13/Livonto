@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import SearchPropertyBar from "../components/SearchPropertyBar";
 import { Loader } from "ui";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
 
 export default function SearchResults() {
   const searchParams = useSearchParams();
@@ -31,6 +32,7 @@ export default function SearchResults() {
   const router = useRouter();
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const ref = useRef(null);
   useEffect(() => {
     setLoading(true);
     const fetchAmenitiesAndRules = async () => {
@@ -88,6 +90,9 @@ export default function SearchResults() {
       } catch (error) {
         console.error("Error fetching properties:", error);
       } finally {
+        ref.current?.scrollIntoView({
+          behavior: "smooth",
+        }); 
         setLoading(false);
       }
     };
@@ -140,13 +145,13 @@ export default function SearchResults() {
         />
 
         {/* Grid of Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 my-8">
+        <div ref={ref} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 my-8">
           {currentCards.map((property, index) => (
             <div
               key={property._id || index}
               className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform"
             >
-              <div className="relative h-48 w-full">
+              <div className="relative h-[230px] w-full">
                 <Link href={`/search-results/${property?.id}`}>
                   <Image
                     src={property.images?.[0]?.url || "/room.jpg"}
@@ -224,11 +229,10 @@ export default function SearchResults() {
             <button
               onClick={() => paginate(currentPage - 1)}
               disabled={currentPage === 1}
-              className={`px-4 py-2 ${
-                currentPage === 1
+              className={`px-4 py-2 ${currentPage === 1
                   ? "text-gray-400 cursor-not-allowed"
                   : "text-gray-700 dark:text-gray-300 hover:text-[#4a1d7a]"
-              } transition-colors`}
+                } transition-colors`}
             >
               ←
             </button>
@@ -245,11 +249,10 @@ export default function SearchResults() {
                   <button
                     key={index}
                     onClick={() => paginate(index + 1)}
-                    className={`px-4 py-2 rounded-md ${
-                      currentPage === index + 1
+                    className={`px-4 py-2 rounded-md ${currentPage === index + 1
                         ? "bg-[#5F259F] text-white"
                         : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
-                    } hover:bg-[#4a1d7a] hover:text-white transition-colors`}
+                      } hover:bg-[#4a1d7a] hover:text-white transition-colors`}
                   >
                     {index + 1}
                   </button>
@@ -271,11 +274,10 @@ export default function SearchResults() {
             <button
               onClick={() => paginate(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className={`px-4 py-2 ${
-                currentPage === totalPages
+              className={`px-4 py-2 ${currentPage === totalPages
                   ? "text-gray-400 cursor-not-allowed"
                   : "text-gray-700 dark:text-gray-300 hover:text-[#4a1d7a]"
-              } transition-colors`}
+                } transition-colors`}
             >
               →
             </button>
