@@ -778,12 +778,12 @@ export default function PropertyDetails() {
   );
 }
 
-
 import 'keen-slider/keen-slider.min.css'
 import { useKeenSlider } from 'keen-slider/react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 const RoomMediaCarousel = ({ property, room }) => {
-  const [sliderRef] = useKeenSlider({
+  const [sliderRef, instanceRef] = useKeenSlider({
     loop: true,
   })
 
@@ -796,15 +796,28 @@ const RoomMediaCarousel = ({ property, room }) => {
       url: '/room.jpg',
       type: 'IMAGE',
       title: 'No media available',
-    });
+    })
   }
-
-  useEffect(() => {
-    console.log(property.images, room);
-  }, [])
 
   return (
     <div className="relative w-full h-48">
+      {/* Arrow Buttons */}
+      <button
+        onClick={() => instanceRef.current?.prev()}
+        className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/70 p-2 rounded-full shadow hover:bg-white"
+        aria-label="Previous"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <button
+        onClick={() => instanceRef.current?.next()}
+        className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/70 p-2 rounded-full shadow hover:bg-white"
+        aria-label="Next"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
+
+      {/* Slider */}
       <div ref={sliderRef} className="keen-slider h-full">
         {roomMedia.map((media, idx) => (
           <div className="keen-slider__slide relative h-48 w-full" key={idx}>
