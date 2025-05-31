@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "auth/store/authStore";
+import { user_role } from "ui/lib/enums";
 
-function useProtectedRoute(requiredRoles = []) {
+function useProtectedRoute(requiredRoles = [], callbackUrl = "/") {
   const router = useRouter();
   const { user, token, isHydrated } = useAuthStore();
 
@@ -10,7 +11,11 @@ function useProtectedRoute(requiredRoles = []) {
     if (!isHydrated) return; // ✅ Wait until hydration completes
 
     if (!token) {
-      router.push("/login");
+      if (requiredRoles[0] == user_role.USER) {
+        window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+      } else {
+        router.push("/login");
+      }
       return;
     }
 
@@ -27,7 +32,7 @@ function useProtectedRoute(requiredRoles = []) {
       useAuthStore.getState().logout();
       router.push("/login");
     }
-  }, [token, user, isHydrated, requiredRoles, router]);
+  }, [token, user, isHydrated, requiredRoles, router, callbackUrl]);
 
   return { user, isLoading: !isHydrated || !token || !user };
 }
