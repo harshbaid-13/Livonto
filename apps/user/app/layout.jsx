@@ -2,7 +2,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 import { Toaster } from "react-hot-toast";
-import { Footer } from "ui";
+import { Footer, WhatsAppButton } from "ui";
 import { Navbar } from "./components/Navbar";
 
 const poppins = Poppins({
@@ -23,6 +23,7 @@ export default async function RootLayout({ children }) {
           <Navbar />
           {children}
           <Footer />
+          <WhatsAppButton />
         </Providers>
         <Toaster position="bottom-center" />
       </body>
