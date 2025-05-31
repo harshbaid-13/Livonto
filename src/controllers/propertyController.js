@@ -52,35 +52,10 @@ const createProperty = async (req, res) => {
       });
     }
     const totalBeds =
-      rooms?.reduce(
-        (sum, room) =>
-          sum +
-          (room.occupancyType === occupancy_type.SINGLE_SHARING
-            ? 1
-            : room.occupancyType === occupancy_type.DOUBLE_SHARING
-              ? 2
-              : room.occupancyType === occupancy_type.TRIPLE_SHARING
-                ? 3
-              : room.occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : Number(room.numberOfBeds)) *
-            Number(room.numberOfRooms),
-        0
-      ) || 0;
+      rooms?.reduce((sum, room) => sum + Number(room.numberOfRooms), 0) || 0;
     const totalAvailableBeds =
       rooms?.reduce(
-        (sum, room) =>
-          sum +
-          (room.occupancyType === occupancy_type.SINGLE_SHARING
-            ? 1
-            : room.occupancyType === occupancy_type.DOUBLE_SHARING
-              ? 2
-              : room.occupancyType === occupancy_type.TRIPLE_SHARING
-                ? 3
-              : room.occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : Number(room.numberOfBeds)) *
-            Number(room.numberOfAvailableRooms),
+        (sum, room) => sum + Number(room.numberOfAvailableRooms),
         0
       ) || 0;
     let hasAvailableRoomsGreaterThanRooms = false;
@@ -142,9 +117,9 @@ const createProperty = async (req, res) => {
                       ? 2
                       : room.occupancyType === occupancy_type.TRIPLE_SHARING
                         ? 3
-                      : room.occupancyType === occupancy_type.FOUR_SHARING
-                        ? 4
-                        : Number(room.numberOfBeds),
+                        : room.occupancyType === occupancy_type.FOUR_SHARING
+                          ? 4
+                          : Number(room.numberOfBeds),
                 rent: Number(room.rent),
                 roomDimension: room.roomDimension,
                 numberOfRooms: Number(room.numberOfRooms),
@@ -509,37 +484,11 @@ const updateProperty = async (req, res) => {
     }
     // Calculate total beds if rooms are being updated
     const totalBeds =
-      rooms?.reduce(
-        (sum, room) =>
-          sum +
-          (room.occupancyType === occupancy_type.SINGLE_SHARING
-            ? 1
-            : room.occupancyType === occupancy_type.DOUBLE_SHARING
-              ? 2
-              : room.occupancyType === occupancy_type.TRIPLE_SHARING
-                ? 3
-              : room.occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : room.numberOfBeds) *
-            room.numberOfRooms,
-        0
-      ) || existingProperty.totalBeds;
+      rooms?.reduce((sum, room) => sum + room.numberOfRooms, 0) ||
+      existingProperty.totalBeds;
     const totalAvailableBeds =
-      rooms?.reduce(
-        (sum, room) =>
-          sum +
-          (room.occupancyType === occupancy_type.SINGLE_SHARING
-            ? 1
-            : room.occupancyType === occupancy_type.DOUBLE_SHARING
-              ? 2
-              : room.occupancyType === occupancy_type.TRIPLE_SHARING
-                ? 3
-              : room.occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : room.numberOfBeds) *
-            room.numberOfAvailableRooms,
-        0
-      ) || existingProperty.totalAvailableBeds;
+      rooms?.reduce((sum, room) => sum + room.numberOfAvailableRooms, 0) ||
+      existingProperty.totalAvailableBeds;
 
     // check if any room in rooms array has numberOfAvailableRooms greater than numberOfRooms
     const hasAvailableRoomsGreaterThanRooms = rooms?.some(
@@ -605,17 +554,19 @@ const updateProperty = async (req, res) => {
                   occupancyType: room.occupancyType,
                   name: room.name,
                   numberOfBeds:
-                    room.occupancyType === "SINGLE"
+                    room.occupancyType === occupancy_type.SINGLE_SHARING
                       ? 1
-                      : room.occupancyType === "DOUBLE"
+                      : room.occupancyType === occupancy_type.DOUBLE_SHARING
                         ? 2
-                        : room.occupancyType === "TRIPLE"
+                        : room.occupancyType === occupancy_type.TRIPLE_SHARING
                           ? 3
-                          : room.numberOfBeds,
-                  rent: room.rent,
+                          : room.occupancyType === occupancy_type.FOUR_SHARING
+                            ? 4
+                            : Number(room.numberOfBeds),
+                  rent: Number(room.rent),
                   roomDimension: room.roomDimension,
-                  numberOfRooms: room.numberOfRooms,
-                  numberOfAvailableRooms: room.numberOfAvailableRooms,
+                  numberOfRooms: Number(room.numberOfRooms),
+                  numberOfAvailableRooms: Number(room.numberOfAvailableRooms),
                   roomAmenities: room.roomAmenities || [],
                 })),
               }
@@ -765,18 +716,17 @@ const updateRoomDetails = async (req, res) => {
           ? Number(numberOfAvailableRooms)
           : undefined,
         occupancyType,
-        numberOfBeds:
-          occupancyType === occupancy_type.SINGLE_SHARING
+        numberOfBeds: numberOfBeds
+          ? occupancyType === occupancy_type.SINGLE_SHARING
             ? 1
             : occupancyType === occupancy_type.DOUBLE_SHARING
               ? 2
               : occupancyType === occupancy_type.TRIPLE_SHARING
                 ? 3
-              : occupancyType === occupancy_type.FOUR_SHARING
-                ? 4
-                : numberOfBeds
-                  ? Number(numberOfBeds)
-                  : undefined,
+                : room.occupancyType === occupancy_type.FOUR_SHARING
+                  ? 4
+                  : Number(numberOfBeds)
+          : undefined,
         rent: rent ? Number(rent) : undefined,
         roomDimension,
         roomAmenities,
@@ -822,12 +772,11 @@ const updateRoomDetails = async (req, res) => {
       });
 
       const totalBeds = allPropertyRooms.reduce(
-        (sum, room) => sum + (room.numberOfBeds * room.numberOfRooms || 0),
+        (sum, room) => sum + (room.numberOfRooms || 0),
         0
       );
       const totalAvailableBeds = allPropertyRooms.reduce(
-        (sum, room) =>
-          sum + (room.numberOfBeds * room.numberOfAvailableRooms || 0),
+        (sum, room) => sum + (room.numberOfAvailableRooms || 0),
         0
       );
 
@@ -953,12 +902,11 @@ const deleteRoom = async (req, res) => {
       });
 
       const totalBeds = allPropertyRooms.reduce(
-        (sum, room) => sum + (room.numberOfBeds * room.numberOfRooms || 0),
+        (sum, room) => sum + (room.numberOfRooms || 0),
         0
       );
       const totalAvailableBeds = allPropertyRooms.reduce(
-        (sum, room) =>
-          sum + (room.numberOfBeds * room.numberOfAvailableRooms || 0),
+        (sum, room) => sum + (room.numberOfAvailableRooms || 0),
         0
       );
 
@@ -1255,34 +1203,12 @@ const addPropertyRooms = async (req, res) => {
 
     // Calculate additional beds
     const additionalTotalBeds = rooms.reduce(
-      (sum, room) =>
-        sum +
-        (room.occupancyType === occupancy_type.SINGLE_SHARING
-          ? 1
-          : room.occupancyType === occupancy_type.DOUBLE_SHARING
-            ? 2
-            : room.occupancyType === occupancy_type.TRIPLE_SHARING
-              ? 3
-            : room.occupancyType === occupancy_type.FOUR_SHARING
-              ? 4
-              : Number(room.numberOfBeds)) *
-          Number(room.numberOfRooms),
+      (sum, room) => sum + Number(room.numberOfRooms),
       0
     );
 
     const additionalAvailableBeds = rooms.reduce(
-      (sum, room) =>
-        sum +
-        (room.occupancyType === occupancy_type.SINGLE_SHARING
-          ? 1
-          : room.occupancyType === occupancy_type.DOUBLE_SHARING
-            ? 2
-            : room.occupancyType === occupancy_type.TRIPLE_SHARING
-              ? 3
-            : room.occupancyType === occupancy_type.FOUR_SHARING
-              ? 4
-              : Number(room.numberOfBeds)) *
-          Number(room.numberOfAvailableRooms),
+      (sum, room) => sum + Number(room.numberOfAvailableRooms),
       0
     );
 
