@@ -181,7 +181,7 @@ const SearchPropertyBar = ({
               currentFilters={{
                 city,
                 availableFor,
-                preferredTenants,
+                // preferredTenants,
                 occupancyType,
                 minRent,
                 maxRent,
@@ -204,7 +204,7 @@ const SearchPropertyBar = ({
         </button>
 
         {showFilter &&
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-x-8 gap-y-3 mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-3 mt-4">
             <div className="relative">
               <select
                 value={availableFor}
@@ -231,7 +231,7 @@ const SearchPropertyBar = ({
                 <option value={occupancy_type.OTHERS}>Others</option>
               </select>
             </div>
-            <div className="relative">
+            {/* <div className="relative">
               <select
                 value={preferredTenants}
                 onChange={(e) => setPreferredTenants(e.target.value)}
@@ -244,7 +244,7 @@ const SearchPropertyBar = ({
                   {truncateString("Working Professionals", 15)}
                 </option>
               </select>
-            </div>
+            </div> */}
             <div className="relative">
               <input
                 type="number"

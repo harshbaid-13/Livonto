@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FaInstagram } from "react-icons/fa6";
 const WhatsAppButton = () => {
   const whatsappNumber = process.env.WHATSAPP_NUMBER || "6293010501";
-  const message = "Hello! How can i help you?";
+  const message = "Hi! I’m looking for a PG accommodation.";
 
   return (
     <div className="w-full max-w-[100rem] mx-auto px-6 md:px-16">

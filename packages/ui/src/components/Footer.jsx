@@ -124,7 +124,7 @@ function Footer() {
               <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2 hover:text-white text-base">
                 
                 <span>
-                  Manjari Apartment, <br />
+                  Shree Manjari Building, <br />
                   1/1, Camac Street, 3rd Floor, <br />
                   Kolkata - 700016
                 </span>
