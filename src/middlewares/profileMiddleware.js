@@ -9,7 +9,7 @@ export const checkProfileCompletion = async (req, res, next) => {
       "phone",
       "city",
       "address",
-      "profile_image",
+      "profileImage",
       "occupation",
     ];
 
@@ -20,7 +20,7 @@ export const checkProfileCompletion = async (req, res, next) => {
       (field) => !user[field]
     );
     const isComplete = mandatoryMissingFields.length === 0;
-
+    console.log(missingFields);
     req.profile = {
       profile: user,
       isComplete: isComplete,
