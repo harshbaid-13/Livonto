@@ -16,7 +16,7 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-x-16 gap-y-4">
           {/* About Section */}
-          <img src="logo_white.png"  className="w-60 md:w-auto" alt="" />
+          <img src="/logo_white.png"  className="w-60 md:w-auto" alt="" />
           <div>
             <h3 className="text-white text-lg font-bold mb-4 border-b-2 border-white inline-block">
               About Livonto

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { apiService } from "auth/services/apiService";
-import { UserCircle, Pencil, AlertCircle } from "lucide-react";
+import { UserCircle, Pencil, AlertCircle, Save } from "lucide-react";
 import { Loader } from "./Loader";
 
 function Profile() {
@@ -10,6 +10,51 @@ function Profile() {
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
+  const [profileImage, setProfileImage] = useState(null);
+  const ref = useRef(null);
+  const isFirstRender = useRef(true);
+
+  const fileInputRef = useRef(null);
+  const uploadToCloudinary = async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append(
+      "upload_preset",
+      process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
+    );
+
+    try {
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/auto/upload`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error.message);
+      }
+
+      return data.secure_url;
+    } catch (error) {
+      console.error("Upload error:", error);
+      throw error;
+    }
+  };
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const url = await uploadToCloudinary(file);
+      setFormData((prev) => ({
+        ...prev,
+        profileImage: url,
+      }));
+      setProfileImage(url);
+    }
+  };
+
 
   const fetchProfile = async () => {
     setLoading(true);
@@ -26,7 +71,7 @@ function Profile() {
 
       const profileData = response?.data?.data;
       console.log(profileData);
-      
+
       setProfile(profileData);
       setFormData(profileData?.profile || {});
     } catch (error) {
@@ -39,6 +84,7 @@ function Profile() {
   useEffect(() => {
     fetchProfile();
   }, []);
+
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -71,6 +117,17 @@ function Profile() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      console.log('f');
+      return;
+    }
+    console.log('s');
+    handleSave();
+  }, [profileImage]);
+
 
   const handleCancel = () => {
     setFormData(profile?.profile || {});
@@ -115,19 +172,34 @@ function Profile() {
           {/* Header Section */}
           <div className="bg-gradient-to-r from-[#5F259F] to-[#7B3FB5] px-6 py-4 flex justify-between items-center">
             <h1 className="text-2xl font-bold text-white">
-              Profile Information
+              Profile
             </h1>
             <button
-              onClick={() => setIsEditing(!isEditing)}
+              onClick={() => {
+                setIsEditing((prev) => {
+                  if (!prev) {
+                    ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => {
+                      ref.current.focus();
+                    }, 300);
+                  } else {
+                    handleSave();
+                  }
+                  return !prev
+                }
+                );
+              }}
               className="p-2 rounded-full hover:bg-white/20 transition-colors"
             >
-              <Pencil className="w-5 h-5 text-white" />
+              {isEditing ? <Save className="w-5 h-5 text-white" /> : <Pencil className="w-5 h-5 text-white" />}
             </button>
           </div>
 
+
+
           {/* Profile Image Section */}
-          <div className="flex justify-center -mt-8 mb-4">
-            <div className="relative">
+          < div className="flex justify-center -mt-8 mb-4">
+            <div className="relative bg-[#7438af] rounded-full">
               {profile?.profile?.profileImage ? (
                 <img
                   src={profile?.profile?.profileImage}
@@ -139,11 +211,34 @@ function Profile() {
                   <UserCircle className="w-20 h-20 text-gray-400 dark:text-gray-500" />
                 </div>
               )}
+
+              {/* Always-visible Pencil Button */}
+              <button
+                onClick={() => {
+                  fileInputRef.current?.click();
+                }}
+                className={"absolute -bottom-1 -right-1 p-3 rounded-full shadow-md transition border cursor-pointer bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 border-gray-300 dark:border-gray-600"}
+              >
+                <Pencil className="w-4 h-4 text-gray-700 dark:text-gray-200" />
+              </button>
+
+              {/* Hidden File Input */}
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef}
+                onChange={handleImageChange}
+                className="hidden"
+              />
             </div>
           </div>
+
+
+
+
           {/* Referral Stats Section */}
           <div className="px-6 pb-6">
-            <div className="grid grid-cols-4 gap-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
               <div className="text-center">
                 <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
                   Referral Code
@@ -189,6 +284,7 @@ function Profile() {
                     Full Name
                   </label>
                   <input
+                    ref={ref}
                     type="text"
                     name="name"
                     value={formData?.name || ""}
@@ -312,7 +408,7 @@ function Profile() {
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }
 

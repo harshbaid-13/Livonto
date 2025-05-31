@@ -14,7 +14,7 @@ import { useRef } from "react";
 export default function SearchResults() {
   const searchParams = useSearchParams();
   const [currentPage, setCurrentPage] = useState(1);
-  const cardsPerPage = 9;
+  const cardsPerPage = 6;
   const [totalResults, setTotalResults] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
@@ -28,11 +28,26 @@ export default function SearchResults() {
   const [selectedPropertyId, setSelectedPropertyId] = useState(null);
   const indexOfLastCard = currentPage * cardsPerPage;
   const indexOfFirstCard = indexOfLastCard - cardsPerPage;
-  const currentCards = properties.slice(indexOfFirstCard, indexOfLastCard);
+  // const currentCards = properties.slice(indexOfFirstCard, indexOfLastCard);
   const router = useRouter();
 
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const paginate = (pageNumber) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", pageNumber);
+    router.push(`/search-results?${params.toString()}`);
+    setCurrentPage(pageNumber);
+  };
+
   const ref = useRef(null);
+
+  useEffect(() => {
+    const pageParam = searchParams.get("page");
+    if (pageParam) {
+      setCurrentPage(parseInt(pageParam));
+    }
+  }, []);
+
+
   useEffect(() => {
     setLoading(true);
     const fetchAmenitiesAndRules = async () => {
@@ -61,6 +76,8 @@ export default function SearchResults() {
       setLoading(true);
       try {
         const params = {
+          page: currentPage,
+          limit: cardsPerPage,
           status: searchParams.get("availability"),
           address: searchParams.get("address"),
           availableFor: searchParams.get("availableFor"),
@@ -83,10 +100,12 @@ export default function SearchResults() {
         });
         setProperties(data?.data?.properties || []);
         setAmenities(data?.data?.amenities || []);
-        setTotalResults(data?.data?.properties?.length || 0);
+        setTotalResults(data?.data?.pagination.total || 0);
         setTotalPages(
-          Math.ceil((data?.data?.properties?.length || 0) / cardsPerPage)
+          Math.ceil((data?.data?.pagination.total || 0) / cardsPerPage)
         );
+
+        if (data?.data?.properties.length === 0) paginate(1)
       } catch (error) {
         console.error("Error fetching properties:", error);
       } finally {
@@ -98,7 +117,7 @@ export default function SearchResults() {
     };
 
     fetchProperties();
-  }, [searchParams]);
+  }, [searchParams, currentPage]);
 
   const handleBookVisit = (id) => {
     setIsModalOpen(true);
@@ -146,7 +165,7 @@ export default function SearchResults() {
 
         {/* Grid of Cards */}
         <div ref={ref} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 my-8">
-          {currentCards.map((property, index) => (
+          {properties.map((property, index) => (
             <div
               key={property._id || index}
               className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform"

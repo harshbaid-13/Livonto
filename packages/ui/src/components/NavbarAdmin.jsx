@@ -25,7 +25,7 @@ function NavbarAdmin({ headline }) {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/">
-              <img src="logo.png" alt="" className="w-36"/>
+              <img src="/logo.png" alt="" className="w-36"/>
             </Link>
           </div>
           <div className="flex items-center gap-8">
