@@ -27,6 +27,7 @@ export default function PropertyDetails() {
     mode: "snap",
     slideChanged(slider) {
       setSelectedImage(slider.track.details.rel);
+      
     },
   });
 
@@ -107,16 +108,18 @@ export default function PropertyDetails() {
     }
   }, [propertyId]);
 
-  useEffect(() => {
-    if (instanceRef.current) {
+  // useEffect(() => {
+  //   if (instanceRef.current) {
 
-      instanceRef.current.moveToIdx(selectedImage);
-    }
-  }, [selectedImage]);
+  //     instanceRef.current.moveToIdx(selectedImage);
+  //   }
+  // }, [selectedImage]);
 
   const scrollImg = (newIndex) => {
     console.log(newIndex);
-    instanceRef.current?.moveToIdx(newIndex);
+    if (instanceRef.current) {
+      instanceRef.current.moveToIdx(selectedImage);
+    }
   };
 
 
@@ -264,8 +267,9 @@ export default function PropertyDetails() {
             <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
               Property Images
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-              <div className="col-span-3 relative rounded-xl overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-10 gap-8">
+              <div></div>
+              <div className="col-span-8 relative rounded-xl overflow-hidden">
                 {property?.images && property.images.length > 0 ? (
                   <>
                     <button
@@ -312,9 +316,10 @@ export default function PropertyDetails() {
                   </div>
                 )}
               </div>
+              <div></div>
 
 
-              <div className="col-span-1 w-full mx-auto">
+              {/* <div className="col-span-1 w-full mx-auto">
                 <div className="pl-10 md:pl-0 flex md:grid w-full grid-cols-2 gap-x-4 md:gap-y-2 md:gap-x-1 overflow-x-scroll md:overflow-x-hidden md:overflow-y-scroll md:max-h-[500px] no-scrollbar">
                   {property?.images &&
                     property.images.length > 0 &&
@@ -326,11 +331,11 @@ export default function PropertyDetails() {
                           : "hover:bg-[#5F259F] hover:bg-opacity-80"
                           }`}
                         style={{ aspectRatio: '16/9' }}
-                        onClick={() => {
-                          scrollImg(index);
-                          setSelectedImage(index);
-                          instanceRef.current?.moveToIdx(index);
-                        }}
+                        // onClick={() => {
+                        //   scrollImg(index);
+                        //   setSelectedImage(index);
+                        //   // instanceRef.current?.moveToIdx(index);
+                        // }}
                       >
                         {media.type === "VIDEO" ? (
                           <>
@@ -389,7 +394,7 @@ export default function PropertyDetails() {
                       </div>
                     ))}
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
 
