@@ -26,6 +26,23 @@ const createVisit = async (req, res) => {
 
     const { propertyId, additionalInfo, preferredDate } = req.body;
 
+    // Check number of pending visits
+    const pendingVisits = await prisma.visit.count({
+      where: {
+        userId: req.user.id,
+        status: {
+          in: [visit_status.PENDING_APPROVAL, visit_status.DELAYED]
+        }
+      }
+    });
+
+    if (pendingVisits >= 5) {
+      return res.status(400).json({
+        status: "error",
+        message: "You can only apply for 5 visits at a time. Please wait for some of your visits to be processed."
+      });
+    }
+
     // Check if property exists
     const property = await prisma.property.findUnique({
       where: { id: propertyId },
