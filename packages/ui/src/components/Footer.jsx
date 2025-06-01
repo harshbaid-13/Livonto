@@ -12,7 +12,7 @@ function Footer() {
     </p>
   </div>;
   return (
-    <footer className="bg-[#5F259F] dark:from-gray-900 dark:to-black text-gray-200 pt-12">
+    <footer className="bg-[#5F259F] dark:bg-[#3e2c5f] dark:from-gray-900 dark:to-black text-gray-200 pt-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-x-16 gap-y-4">
           {/* About Section */}

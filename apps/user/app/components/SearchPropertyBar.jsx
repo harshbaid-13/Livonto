@@ -156,14 +156,14 @@ const SearchPropertyBar = ({
     <div id="stats-section" className="max-w-7xl mx-auto">
       <div
         id="search-section"
-        className="bg-white dark:bg-gray-800 rounded-lg p-12 shadow-lg"
+        className="bg-white dark:bg-[#3e2c5f] rounded-lg p-12 shadow-lg"
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-x-8 gap-y-3">
           <div className="relative">
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+              className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-white dark:text-black dark:border-gray-600"
             >
               {cities.map((city) => (
                 <option key={city} value={city}>
@@ -193,7 +193,7 @@ const SearchPropertyBar = ({
           </div>
           <button
             onClick={handleSearch}
-            className="bg-[#5F259F] text-white px-6 py-2.5 rounded-md hover:bg-[#4a1d7a] transition-colors duration-300 font-medium"
+            className="bg-[#5F259F] dark:bg-white text-white dark:text-[#5F259F] text px-6 py-2.5 rounded-md hover:bg-[#4a1d7a] transition-colors duration-300 font-medium"
           >
             Search
           </button>
@@ -209,7 +209,7 @@ const SearchPropertyBar = ({
               <select
                 value={availableFor}
                 onChange={(e) => setAvailableFor(e.target.value)}
-                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-white dark:text-black dark:border-gray-600"
               >
                 <option value={""}>Available For</option>
                 <option value={property_availability.BOYS}>Boys</option>
@@ -221,7 +221,7 @@ const SearchPropertyBar = ({
               <select
                 value={occupancyType}
                 onChange={(e) => setOccupancyType(e.target.value)}
-                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-white dark:text-black dark:border-gray-600"
               >
                 <option value={""}>Occupancy Type</option>
                 <option value={occupancy_type.SINGLE_SHARING}>Single Sharing</option>
@@ -235,7 +235,7 @@ const SearchPropertyBar = ({
               <select
                 value={preferredTenants}
                 onChange={(e) => setPreferredTenants(e.target.value)}
-                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-white dark:text-black dark:border-gray-600"
               >
                 <option value={""}>Preferred Tenants</option>
                 <option value={preferred_tenants.STUDENTS}>Students</option>
@@ -251,7 +251,7 @@ const SearchPropertyBar = ({
                 value={minRent}
                 onChange={(e) => setMinRent(e.target.value)}
                 placeholder="Min Rent"
-                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-white dark:text-black dark:border-gray-600"
               />
             </div>
             <div className="relative">
@@ -260,14 +260,14 @@ const SearchPropertyBar = ({
                 value={maxRent}
                 onChange={(e) => setMaxRent(e.target.value)}
                 placeholder="Max Rent"
-                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-white dark:text-black dark:border-gray-600"
               />
             </div>
             <div className="relative">
               <select
                 value={foodPreferences}
                 onChange={(e) => setFoodPreferences(e.target.value)}
-                className="w-full px-4 py-2.5 pr-10 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                className="w-full px-4 py-2.5 pr-10 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-white dark:text-black dark:border-gray-600"
               >
                 <option value={""}>Food Preferences</option>
                 <option value={food_availability.NONE}>None</option>
@@ -280,7 +280,7 @@ const SearchPropertyBar = ({
             </div>
             <div className="relative">
               <button
-                className="w-full px-4 py-2.5 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 flex items-center justify-between gap-3"
+                className="w-full px-4 py-2.5 border border-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] appearance-none bg-white dark:bg-white dark:text-black dark:border-gray-600 flex items-center justify-between gap-3"
                 onClick={toggleDropdown}
               >
                 <p>Amenities</p>

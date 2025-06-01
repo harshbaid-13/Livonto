@@ -10,6 +10,8 @@ import SearchPropertyBar from "../components/SearchPropertyBar";
 import { Loader } from "ui";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import { useKeenSlider } from "keen-slider/react";
+import RoomMediaCarousel from "./MediaCarousel";
 
 export default function SearchResults() {
   const searchParams = useSearchParams();
@@ -39,6 +41,20 @@ export default function SearchResults() {
   };
 
   const ref = useRef(null);
+
+  const [sliderRef, instanceRef] = useKeenSlider({
+    loop: true,
+  });
+
+  const goPrev = (e) => {
+    e.stopPropagation(); // prevent <Link> click
+    instanceRef.current?.prev();
+  };
+
+  const goNext = (e) => {
+    e.stopPropagation(); // prevent <Link> click
+    instanceRef.current?.next();
+  };
 
   useEffect(() => {
     const pageParam = searchParams.get("page");
@@ -111,7 +127,7 @@ export default function SearchResults() {
       } finally {
         ref.current?.scrollIntoView({
           behavior: "smooth",
-        }); 
+        });
         setLoading(false);
       }
     };
@@ -137,7 +153,7 @@ export default function SearchResults() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#1a1325] py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
           Search Results
@@ -168,18 +184,14 @@ export default function SearchResults() {
           {properties.map((property, index) => (
             <div
               key={property._id || index}
-              className="bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-lg transition-transform"
+              className="bg-white dark:bg-[#3e2c5f] rounded-lg overflow-hidden shadow-lg transition-transform"
             >
               <div className="relative h-[230px] w-full">
-                <Link href={`/search-results/${property?.id}`}>
-                  <Image
-                    src={property.images?.[0]?.url || "/room.jpg"}
-                    // src={"/room.jpg"}
-                    alt={property.name}
-                    fill
-                    className="object-cover"
-                  />
-                </Link>
+                  <RoomMediaCarousel property={property} Wrapper={({children}) => (
+                    <Link href={`/search-results/${property?.id}`} className="block">
+                      {children}
+                    </Link>
+                  )}/>
                 {/* <button
                   onClick={(e) => {
                     const svg = e.currentTarget.querySelector("svg");
@@ -219,7 +231,7 @@ export default function SearchResults() {
                 <div className="flex gap-3 w-full">
                   <button
                     disabled
-                    className="flex-1 text-center px-6 py-2 bg-gray-400 text-white rounded-md cursor-not-allowed opacity-50"
+                    className="flex-1 text-center px-6 py-2 bg-gray-400 dark:bg-gray-900 text-white rounded-md cursor-not-allowed opacity-50"
                   >
                     Book Now
                   </button>
@@ -249,8 +261,8 @@ export default function SearchResults() {
               onClick={() => paginate(currentPage - 1)}
               disabled={currentPage === 1}
               className={`px-4 py-2 ${currentPage === 1
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-gray-700 dark:text-gray-300 hover:text-[#4a1d7a]"
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-gray-700 dark:text-gray-300 hover:text-[#4a1d7a]"
                 } transition-colors`}
             >
               ←
@@ -269,8 +281,8 @@ export default function SearchResults() {
                     key={index}
                     onClick={() => paginate(index + 1)}
                     className={`px-4 py-2 rounded-md ${currentPage === index + 1
-                        ? "bg-[#5F259F] text-white"
-                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+                      ? "bg-[#5F259F] text-white"
+                      : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
                       } hover:bg-[#4a1d7a] hover:text-white transition-colors`}
                   >
                     {index + 1}
@@ -294,8 +306,8 @@ export default function SearchResults() {
               onClick={() => paginate(currentPage + 1)}
               disabled={currentPage === totalPages}
               className={`px-4 py-2 ${currentPage === totalPages
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-gray-700 dark:text-gray-300 hover:text-[#4a1d7a]"
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-gray-700 dark:text-gray-300 hover:text-[#4a1d7a]"
                 } transition-colors`}
             >
               →

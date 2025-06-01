@@ -142,7 +142,7 @@ const AddressSearch = ({
           onChange={handleInputChange}
           onFocus={() => query.trim() && setShowDropdown(true)}
           placeholder={placeholder}
-          className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:placeholder-gray-400"
+          className="w-full px-4 py-2.5 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#5F259F] bg-white dark:bg-white dark:text-black dark:border-gray-600"
         />
         {loading && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">

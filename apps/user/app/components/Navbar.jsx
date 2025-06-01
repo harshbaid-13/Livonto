@@ -10,19 +10,19 @@ import { usePathname, useRouter } from "next/navigation";
 // import { apiService } from "auth/services/apiService";
 import { CircleUserRound, LogOutIcon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function Navbar() {
   const router = useRouter();
   const { token, logout, user } = useAuthStore();
   const pathname = usePathname();
 
-  const { theme, setTheme } = useTheme();
-
+  const { theme, setTheme } = useTheme('light');
+  const [extraTheme, setExtraTheme] = useState('light');
   useEffect(() => {
-    setTheme("light");
+    setExtraTheme(theme);
   }
-  , [theme, setTheme]);
+  , [theme]);
 
   // useEffect(() => {
   //   const checkAuthAndFetchProfile = async () => {
@@ -76,18 +76,19 @@ function Navbar() {
   };
 
   return (
-    <nav className="dark:bg-black bg-white dark:border-gray-800 border-gray-200 sticky top-0 z-50">
+    <nav className="dark:bg-[#3E2C5F] bg-white dark:border-gray-800 border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div>
             <Link href="/">
-              <img src="/logo.png" alt="" className="w-36"/>
+              {extraTheme === 'dark' && <img src="/logo_white.png" alt="" className="w-36 translate-y-1"/>}
+              {extraTheme === 'light' && <img src="/logo.png" alt="" className="w-36 translate-y-1"/>}
             </Link>
           </div>
 
           <div className="flex items-center space-x-3 sm:space-x-6">
             <div className="flex items-center">
-              {/* <ModeToggle /> */}
+              <ModeToggle />
             </div>
             {token && (
               <div className="flex items-center space-x-3 sm:space-x-6">

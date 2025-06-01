@@ -174,7 +174,7 @@ const BookVisit = ({ onClose, propertyId }) => {
         </div>
       )}
       {!isComplete && !user && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-8 w-full max-w-md mx-4 shadow-xl text-center transform transition-all duration-300 ease-in-out hover:scale-[1.02]">
+        <div className="bg-white dark:bg-[#3e2c5f] rounded-lg p-8 w-full max-w-md mx-4 shadow-xl text-center transform transition-all duration-300 ease-in-out hover:scale-[1.02]">
           <div className="mb-6">
             <div className="mx-auto w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-4">
               <svg
@@ -201,13 +201,13 @@ const BookVisit = ({ onClose, propertyId }) => {
             <div className="flex flex-col sm:flex-row justify-center gap-3">
               <button
                 onClick={onClose}
-                className="px-6 py-2.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors duration-200"
+                className="px-6 py-2.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-[#5F259F] transition-colors duration-200"
               >
                 Cancel
               </button>
               <button
                 onClick={handleGoogleSignIn}
-                className="px-6 py-2.5 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] focus:outline-none focus:ring-2 focus:ring-[#5F259F] focus:ring-offset-2 transition-colors duration-200"
+                className="px-6 py-2.5 bg-[#5F259F] dark:bg-white dark:text-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] focus:outline-none focus:ring-2 focus:ring-[#5F259F] focus:ring-offset-2 transition-colors duration-200"
               >
                 Sign In
               </button>

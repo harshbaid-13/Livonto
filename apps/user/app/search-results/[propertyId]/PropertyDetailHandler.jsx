@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import "keen-slider/keen-slider.min.css"
+import { useKeenSlider } from "keen-slider/react"
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Rating from "@mui/material/Rating";
 import BookVisit from "../../components/BookVisit";
 import { useParams } from "next/navigation";
-import { BookOpen, DeleteIcon, LucideDelete, Share2 } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, DeleteIcon, LucideDelete, Share2 } from "lucide-react";
 import { apiService } from "auth/services/apiService";
 import { toast } from "react-hot-toast";
 import { Loader } from "ui";
 import { useAuthStore } from "auth/store/authStore";
+import RoomMediaCarousel from "../MediaCarousel";
 
 export default function PropertyDetails() {
   const { propertyId } = useParams();
@@ -19,6 +22,14 @@ export default function PropertyDetails() {
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [sliderRef, instanceRef] = useKeenSlider({
+    initial: selectedImage,
+    mode: "snap",
+    slideChanged(slider) {
+      setSelectedImage(slider.track.details.rel);
+    },
+  });
+
 
   // Add these new states
   const [reviewRating, setReviewRating] = useState(0);
@@ -95,6 +106,20 @@ export default function PropertyDetails() {
       fetchReviews();
     }
   }, [propertyId]);
+
+  useEffect(() => {
+    if (instanceRef.current) {
+
+      instanceRef.current.moveToIdx(selectedImage);
+    }
+  }, [selectedImage]);
+
+  const scrollImg = (newIndex) => {
+    console.log(newIndex);
+    instanceRef.current?.moveToIdx(newIndex);
+  };
+
+
 
   useEffect(() => {
     const fetchAmenitiesAndRules = async () => {
@@ -197,7 +222,7 @@ export default function PropertyDetails() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#1a1325] py-8">
       {loading ? (
         <div className="flex justify-center items-center h-screen">
           <Loader />
@@ -243,36 +268,43 @@ export default function PropertyDetails() {
               <div className="col-span-3 relative rounded-xl overflow-hidden">
                 {property?.images && property.images.length > 0 ? (
                   <>
-                    <div className="relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden">
-                      {property.images[selectedImage].type === "VIDEO" ? (
-                        <video
-                          src={property.images[selectedImage].url}
-                          controls
-                          className="w-full h-full object-cover rounded-xl"
-                          autoPlay
-                          loop
-                          muted
-                        />
-                      ) : (
-                        <Image
-                          src={property.images[selectedImage].url}
-                          alt={property.images[selectedImage].title || "Property"}
-                          fill
-                          className="object-cover rounded-xl"
-                        />
-                      )}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); instanceRef.current?.prev() }}
+                      className="absolute left-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
+                      aria-label="Previous"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); instanceRef.current?.next() }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
+                      aria-label="Next"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                    <div className="keen-slider relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden" ref={sliderRef}>
+                      {property.images.map((media, index) => (
+                        <div className="keen-slider__slide number-slide relative aspect-video w-full rounded-xl overflow-hidden" key={media.id}>
+                          {media.type === "VIDEO" ? (
+                            <video
+                              src={media.url}
+                              controls
+                              className="w-full h-full object-cover rounded-xl"
+                              autoPlay
+                              loop
+                              muted
+                            />
+                          ) : (
+                            <Image
+                              src={media.url}
+                              alt={media.title || "Property"}
+                              fill
+                              className="object-cover rounded-xl"
+                            />
+                          )}
+                        </div>
+                      ))}
                     </div>
-
-                    {/* <div className="bg-white p-4 shadow-sm">
-                    <h3 className="text-lg font-medium text-gray-900">
-                      {property.images[selectedImage].title || "Untitled"}
-                    </h3>
-                    {property.images[selectedImage].description && (
-                      <p className="text-gray-600 mt-1">
-                        {property.images[selectedImage].description}
-                      </p>
-                    )}
-                  </div> */}
                   </>
                 ) : (
                   <div className="h-[150px] flex items-center justify-center bg-gray-200 rounded-xl">
@@ -280,6 +312,7 @@ export default function PropertyDetails() {
                   </div>
                 )}
               </div>
+
 
               <div className="col-span-1 w-full mx-auto">
                 <div className="pl-10 md:pl-0 flex md:grid w-full grid-cols-2 gap-x-4 md:gap-y-2 md:gap-x-1 overflow-x-scroll md:overflow-x-hidden md:overflow-y-scroll md:max-h-[500px] no-scrollbar">
@@ -293,7 +326,11 @@ export default function PropertyDetails() {
                           : "hover:bg-[#5F259F] hover:bg-opacity-80"
                           }`}
                         style={{ aspectRatio: '16/9' }}
-                        onClick={() => setSelectedImage(index)}
+                        onClick={() => {
+                          scrollImg(index);
+                          setSelectedImage(index);
+                          instanceRef.current?.moveToIdx(index);
+                        }}
                       >
                         {media.type === "VIDEO" ? (
                           <>
@@ -355,6 +392,29 @@ export default function PropertyDetails() {
               </div>
             </div>
           </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
           {/* Property Details Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
@@ -459,7 +519,7 @@ export default function PropertyDetails() {
                   {property?.rooms?.map((room, index) => (
                     <div
                       key={index}
-                      className="border rounded-lg overflow-hidden"
+                      className="border dark:bg-[rgba(255,255,255,0.18)] dark:text-white rounded-lg overflow-hidden"
                     >
 
 
@@ -508,7 +568,7 @@ export default function PropertyDetails() {
                             </span>
                           </div> */}
                           <div className="flex justify-between">
-                            <span className="text-gray-600">
+                            <span className="text-gray-600 dark:text-white">
                               Beds Available
                             </span>
                             <span className="font-medium">
@@ -516,11 +576,11 @@ export default function PropertyDetails() {
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-gray-600">
+                            <span className="text-gray-600 dark:text-white">
                               Total Beds
                             </span>
                             <span className="font-medium">
-                              {room.numberOfRooms} 
+                              {room.numberOfRooms}
                             </span>
                           </div>
                           <div>
@@ -536,14 +596,14 @@ export default function PropertyDetails() {
                                 return matchingAmenity ? (
                                   <span
                                     key={i}
-                                    className="flex items-center text-sm text-gray-600"
+                                    className="flex items-center text-sm text-gray-600 dark:text-white"
                                   >
                                     <img
                                       src={`/${matchingAmenity.svgIcon}`}
                                       alt={matchingAmenity.name}
                                       width="16"
                                       height="16"
-                                      className="mr-1"
+                                      className="mr-1 dark:brightness-200"
                                     />
                                     {matchingAmenity.name}
                                   </span>
@@ -575,13 +635,14 @@ export default function PropertyDetails() {
                       return matchingAmenity ? (
                         <div
                           key={index}
-                          className="flex flex-col items-center justify-center text-gray-600 dark:text-gray-400"
+                          className="flex flex-col items-center justify-center text-gray-600 dark:text-white"
                         >
                           <img
                             src={`/${matchingAmenity.svgIcon}`}
                             alt={matchingAmenity.name}
                             width="40"
                             height="40"
+                            className="dark:brightness-200"
                           />
                           <span className="mt-2 text-center">{matchingAmenity.name}</span>
                         </div>
@@ -606,13 +667,14 @@ export default function PropertyDetails() {
                       return matchingRule ? (
                         <div
                           key={index}
-                          className="flex flex-col items-center justify-center text-gray-600 dark:text-gray-400"
+                          className="flex flex-col items-center justify-center text-gray-600 dark:text-white"
                         >
                           <img
                             src={`/${matchingRule.svgIcon}`}
                             alt={matchingRule.rule}
                             width="40"
                             height="40"
+                            className="dark:brightness-200"
                           />
                           <span className="mt-2 text-center">{matchingRule.rule}</span>
                         </div>
@@ -678,23 +740,25 @@ export default function PropertyDetails() {
                       </label>
                       <div className="flex items-center">
                         <Rating
-                          name="rating"
-                          value={reviewRating}
-                          onChange={(event, newValue) =>
-                            setReviewRating(newValue)
-                          }
-                          precision={1}
-                          size="large"
-                          sx={{
-                            color: "#FFD700",
-                            "& .MuiRating-iconFilled": {
-                              color: "#FFD700",
-                            },
-                            "& .MuiRating-iconHover": {
-                              color: "#FFD700",
-                            },
-                          }}
-                        />
+  name="rating"
+  value={reviewRating}
+  onChange={(event, newValue) => setReviewRating(newValue)}
+  precision={1}
+  size="large"
+  sx={{
+    color: "#FFD700",
+    "& .MuiRating-iconFilled": {
+      color: "#FFD700",
+    },
+    "& .MuiRating-iconHover": {
+      color: "#FFD700",
+    },
+    "& .MuiRating-iconEmpty": {
+      color: "#555", // or "#888" for better visibility in dark mode
+    },
+  }}
+/>
+
                       </div>
                     </div>
 
@@ -782,69 +846,4 @@ export default function PropertyDetails() {
   );
 }
 
-import 'keen-slider/keen-slider.min.css'
-import { useKeenSlider } from 'keen-slider/react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-const RoomMediaCarousel = ({ property, room }) => {
-  const [sliderRef, instanceRef] = useKeenSlider({
-    loop: true,
-  })
-
-  const roomMedia = property.images.filter(
-    (media) => media.tag === room.name
-  )
-
-  if (roomMedia.length === 0) {
-    roomMedia.push({
-      url: '/room.jpg',
-      type: 'IMAGE',
-      title: 'No media available',
-    })
-  }
-
-  return (
-    <div className="relative w-full h-48">
-      {/* Arrow Buttons */}
-      <button
-        onClick={() => instanceRef.current?.prev()}
-        className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/70 p-2 rounded-full shadow hover:bg-white"
-        aria-label="Previous"
-      >
-        <ChevronLeft className="h-5 w-5" />
-      </button>
-      <button
-        onClick={() => instanceRef.current?.next()}
-        className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/70 p-2 rounded-full shadow hover:bg-white"
-        aria-label="Next"
-      >
-        <ChevronRight className="h-5 w-5" />
-      </button>
-
-      {/* Slider */}
-      <div ref={sliderRef} className="keen-slider h-full">
-        {roomMedia.map((media, idx) => (
-          <div className="keen-slider__slide relative h-48 w-full" key={idx}>
-            {media.type === 'VIDEO' ? (
-              <video
-                src={media.url}
-                controls
-                className="aspect-video w-full h-full rounded"
-              />
-            ) : (
-              <Image
-                src={media.url}
-                alt={room.occupancyType}
-                fill
-                className="aspect-video rounded"
-              />
-            )}
-          </div>
-        ))}
-        <div className="absolute bottom-2 left-2 bg-white/80 px-2 py-1 rounded text-sm">
-          {roomMedia.length} {roomMedia.length > 1 ? 'Media' : 'Photo'}
-        </div>
-      </div>
-    </div>
-  )
-}

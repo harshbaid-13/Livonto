@@ -29,7 +29,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-black dark:to-gray-900">
+    <div className="min-h-screen  dark:bg-[#1A1325]">
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-32">
         {/* Hero Section */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-16">
@@ -39,7 +39,7 @@ export default function Home() {
               <br />
               <span className="text-gray-600 dark:text-gray-400">Perfect</span>
               <br />
-              <span className="bg-gradient-to-r from-[#5F259F] to-blue-500 text-transparent bg-clip-text">
+              <span className="bg-gradient-to-r from-[#5F259F] to-blue-500 text-transparent bg-clip-text dark:from-[#F0EAFB] dark:to-[#594283]">
                 PG Home
               </span>
             </h2>
