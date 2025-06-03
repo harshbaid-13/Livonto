@@ -16,3 +16,4 @@ export { AllProperties } from "./src/components/AllProperties.jsx"
 export { EditRooms } from "./src/components/EditRooms.jsx"
 export { Users } from "./src/components/Users.jsx"
 export { WhatsAppButton } from "./src/components/WhatsAppButton.jsx"
+export { UserProfile } from "./src/components/UserProfile.jsx";

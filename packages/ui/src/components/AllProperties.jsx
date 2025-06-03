@@ -12,7 +12,7 @@ function AllProperties({ role, limit=10 }) {
   const [users, setUsers] = useState([]);
   const [selectedManager, setSelectedManager] = useState();
   const [selectedOwner, setSelectedOwner] = useState();
-  const [selectedStatus, setSelectedStatus] = useState("ALL");
+  const [selectedStatus, setSelectedStatus] = useState("UNLISTED");
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const fetchUsers = async () => {

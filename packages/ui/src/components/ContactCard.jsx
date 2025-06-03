@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FaWhatsapp } from "react-icons/fa";
 
-const ContactCard = ({ name, email, image, phone }) => {
+const ContactCard = ({ name, email, image, phone, userId }) => {
   return (
     <div className="flex items-center">
       <div className="shrink-0">
@@ -30,17 +31,19 @@ const ContactCard = ({ name, email, image, phone }) => {
         )}
       </div>
       <div className="flex-1 min-w-0 ms-2">
-        <p className="text-sm font-medium text-gray-900 truncate dark:text-white">
-          {phone ? (
+        <p className="text-sm font-medium text-gray-900 truncate dark:text-white flex items-center gap-2">
+          <Link href={`/profile/${userId}`}>
+            {name || "Not Assigned"}
+          </Link>
+          {phone && (
             <Link
               target="_blank"
               rel="noopener noreferrer"
               href={`https://wa.me/${phone.replace(/\D/g, "")}`}
+              className="text-green-500 hover:text-green-600"
             >
-              {name || "Not Assigned"}
+              <FaWhatsapp size={16} />
             </Link>
-          ) : (
-            <span>{name || "Not Assigned"}</span>
           )}
         </p>
         <p className="text-xs text-gray-500 underline truncate dark:text-gray-400">

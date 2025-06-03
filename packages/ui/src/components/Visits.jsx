@@ -273,6 +273,7 @@ function Visits({ role }) {
                             email={visit?.user?.email}
                             image={visit?.user?.profileImage || "/employee.jpg"}
                             phone={visit?.user?.phone}
+                            userId={visit?.user?.id}
                           />
                         </td>
                       )}
@@ -289,24 +290,32 @@ function Visits({ role }) {
                               visit?.manager?.profileImage || "/manager.jpg"
                             }
                             phone={visit?.manager?.phone}
+                            userId={visit?.manager?.id}
                           />
                         </td>
                       )}
                       {user_role.EMPLOYEE != role && (
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                           <div className="flex">
-                            <ContactCard
-                              name={
-                                visit?.employee?.name ||
-                                visit?.employee?.username ||
-                                "Not Assigned"
-                              }
-                              email={visit?.employee?.email}
-                              image={
-                                visit?.employee?.profileImage || "/employee.jpg"
-                              }
-                              phone={visit?.employee?.phone}
-                            />
+                            {visit?.employee ? (
+                              <ContactCard
+                                name={
+                                  visit?.employee?.name ||
+                                  visit?.employee?.username ||
+                                  "Not Assigned"
+                                }
+                                email={visit?.employee?.email}
+                                image={
+                                  visit?.employee?.profileImage || "/employee.jpg"
+                                }
+                                phone={visit?.employee?.phone}
+                                userId={visit?.employee?.id}
+                              />
+                            ) : (
+                              <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                Not Assigned
+                              </span>
+                            )}
                             {(role === user_role.MANAGER ||
                               role === user_role.ADMIN) && (
                               <Pencil
@@ -405,7 +414,7 @@ function Visits({ role }) {
                                     Close
                                   </button>
                                   <button
-                                    className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary/90"
+                                    className="px-4 py-2 text-sm font-medium text-white bg-[#5F259F] rounded-md hover:bg-[#4a1d7a]"
                                     onClick={(e) => {
                                       const dialog = document.getElementById(
                                         `employeeDialog-${visit.id}`
