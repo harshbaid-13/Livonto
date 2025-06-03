@@ -6,7 +6,6 @@ const useAuthStore = create((set, get) => ({
   user: null,
   token: null,
   isHydrated: false,
-  role: user_role.ADMIN,
   count: 0,
   increment: () => set((state) => ({ count: state.count + 1 })),
   hydrate: async () => {

@@ -1,7 +1,7 @@
 "use client";
 import { HomePage } from "ui";
 import { useEffect } from "react";
-import{ useAuthStore }from "auth/store/authStore";
+import{ useAuthStore } from "auth/store/authStore";
 import { useRouter } from "next/navigation";
 
 export default function Home() {

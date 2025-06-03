@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useAuthStore }from "auth/store/authStore";
-import { LoginForm } from "ui";
+import { LoginForm, user_role } from "ui";
 import { useEffect } from "react";
 
 export default function AdminLoginPage() {
@@ -16,5 +16,5 @@ export default function AdminLoginPage() {
       return;
     }
   }, [token, isHydrated, router]);
-  return <LoginForm />;
+  return <LoginForm role={user_role.ADMIN} />;
 }

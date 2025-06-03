@@ -21,7 +21,7 @@ function LoginForm({role}) {
 
     try {
       const { success, error } = await login(formData, role);
-
+      
       if (!success) {
         throw new Error(error);
       }

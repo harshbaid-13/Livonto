@@ -1,18 +1,21 @@
 "use client";
-import { useProtectedRoute } from "auth/hooks/useProtectedRoute";
-import { user_role, Loader } from "ui";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "auth/store/authStore";
 import DashboardHome from "./components/DashboardHome";
 
-export default function DashboardPage() {
-  const { user, isLoading } = useProtectedRoute([
-    user_role.EMPLOYEE,
-    user_role.PROPERTY_OWNER,
-    user_role.MANAGER,
-  ]);
 
-  if (isLoading) {
-    return <Loader/>
-  }
+export default function DashboardPage() {
+  const { token, user } = useAuthStore();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!token || !user) {
+      router.push("/login");
+    }
+  }, [token, user, router]);
+
+  if (!token || !user) return null;
 
   return (
     <div>
