@@ -38,7 +38,6 @@ const googleAuthCallback = (req, res) => {
  */
 const adminLogin = async (req, res) => {
   const { username, password, role } = req.body;
-
   try {
     // Check if input is email or username
     const admin = await prisma.user.findFirst({
@@ -57,8 +56,8 @@ const adminLogin = async (req, res) => {
         message: "Invalid credentials",
       });
     }
-
-    if (role !== admin.role) {
+    console.log(role, admin.role);
+    if (role === user_role.ADMIN && admin.role !== user_role.ADMIN) {
       console.log("Invalid role");
       return res.status(401).json({
         status: "error",
