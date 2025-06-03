@@ -1371,6 +1371,313 @@ const getPropertiesByAddressSearch = async (req, res) => {
   }
 };
 
+/**
+ * @desc Get all properties according to user role (ADMIN: all, PROPERTY_OWNER: owned, MANAGER: managed)
+ * @route GET /api/properties/role-based
+ * @access Private (ADMIN, PROPERTY_OWNER, MANAGER)
+ */
+const getAllPropertiesByRole = async (req, res) => {
+  try {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      city,
+      status = property_status.AVAILABLE,
+    } = req.query;
+
+    let where = {};
+
+    // Role-based filtering
+    if (req.user.role === user_role.ADMIN) {
+      // Admin can see all properties
+      where = status === "ALL" ? {} : { status };
+    } else if (req.user.role === user_role.PROPERTY_OWNER) {
+      // Property owner sees only their properties
+      where = {
+        ownerId: req.user.id,
+        ...(status === "ALL" ? {} : { status }),
+      };
+    } else if (req.user.role === user_role.MANAGER) {
+      // Manager sees only properties they manage
+      where = {
+        managerId: req.user.id,
+        ...(status === "ALL" ? {} : { status }),
+      };
+    } else {
+      return res.status(403).json({
+        status: "error",
+        message: "Unauthorized: Only admin, property owners, or managers can access this resource",
+      });
+    }
+
+    // Search filter (name, description, address)
+    if (search) {
+      where.OR = [
+        { name: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+        { address: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    if (city) {
+      where.city = { contains: city, mode: "insensitive" };
+    }
+
+    // Get total count for pagination
+    const total = await prisma.property.count({ where });
+
+    // Get properties with pagination
+    const properties = await prisma.property.findMany({
+      where,
+      include: {
+        rooms: true,
+        images: {
+          orderBy: {
+            order: "asc",
+          },
+        },
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            phone: true,
+            email: true,
+            profileImage: true,
+            city: true,
+            gender: true,
+          },
+        },
+        manager: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            phone: true,
+            email: true,
+            profileImage: true,
+            city: true,
+            gender: true,
+          },
+        },
+      },
+      skip: (parseInt(page) - 1) * parseInt(limit),
+      take: parseInt(limit),
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    // For each property, fetch today's expected visits and total completed visits
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    // Prepare all property IDs
+    const propertyIds = properties.map((p) => p.id);
+
+    // Fetch today's expected visits for all properties
+    const todaysVisitsRaw = await prisma.visit.groupBy({
+      by: ['propertyId'],
+      where: {
+        propertyId: { in: propertyIds },
+        scheduledAt: {
+          gte: today,
+          lt: tomorrow,
+        },
+      },
+      _count: true,
+    });
+
+    // Fetch total completed visits for all properties
+    const completedVisitsRaw = await prisma.visit.groupBy({
+      by: ['propertyId'],
+      where: {
+        propertyId: { in: propertyIds },
+        status: 'COMPLETED',
+      },
+      _count: true,
+    });
+
+    // Map propertyId to counts
+    const todaysVisitsMap = {};
+    todaysVisitsRaw.forEach((item) => {
+      todaysVisitsMap[item.propertyId] = item._count;
+    });
+
+    const completedVisitsMap = {};
+    completedVisitsRaw.forEach((item) => {
+      completedVisitsMap[item.propertyId] = item._count;
+    });
+
+    // Attach the counts to each property
+    const propertiesWithVisitStats = properties.map((property) => ({
+      ...property,
+      todaysExpectedVisits: todaysVisitsMap[property.id] || 0,
+      totalCompletedVisits: completedVisitsMap[property.id] || 0,
+    }));
+
+    return res.status(200).json({
+      status: "success",
+      message: "Properties fetched successfully",
+      data: {
+        properties: propertiesWithVisitStats,
+        pagination: {
+          total,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          totalPages: Math.ceil(total / parseInt(limit)),
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Error in getAllPropertiesByRole:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error fetching properties by role",
+    });
+  }
+};
+
+/**
+ * @desc Get dashboard info according to user role
+ * @route GET /api/properties/dashboard-info
+ * @access Private (ADMIN, MANAGER, PROPERTY_OWNER, EMPLOYEE)
+ */
+const dashboardInfo = async (req, res) => {
+  try {
+    const { role, id } = req.user;
+    let data = {};
+
+    if (role === user_role.PROPERTY_OWNER) {
+      // Total available properties
+      const totalAvailableProperties = await prisma.property.count({
+        where: {
+          ownerId: id,
+          status: property_status.AVAILABLE,
+        },
+      });
+      // Total pending approval properties
+      const totalPendingApprovalProperties = await prisma.property.count({
+        where: {
+          ownerId: id,
+          status: property_status.PENDING_APPROVAL,
+        },
+      });
+      // Total visits for owner's properties
+      const totalVisits = await prisma.visit.count({
+        where: {
+          property: {
+            ownerId: id,
+          },
+        },
+      });
+      // Today's expected visits
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      const todaysVisits = await prisma.visit.count({
+        where: {
+          property: {
+            ownerId: id,
+          },
+          scheduledAt: {
+            gte: today,
+            lt: tomorrow,
+          },
+        },
+      });
+      data = {
+        totalAvailableProperties,
+        totalPendingApprovalProperties,
+        totalVisits,
+        todaysVisits,
+      };
+    } else if (role === user_role.MANAGER) {
+      // Total properties managed
+      const totalProperties = await prisma.property.count({
+        where: {
+          managerId: id,
+        },
+      });
+      // Total employees managed
+      const totalEmployees = await prisma.user.count({
+        where: {
+          managerId: id,
+          role: user_role.EMPLOYEE,
+        },
+      });
+      // Total visits managed
+      const totalVisits = await prisma.visit.count({
+        where: {
+          managerId: id,
+        },
+      });
+      // Total pending approval visits managed
+      const totalPendingApprovalVisits = await prisma.visit.count({
+        where: {
+          managerId: id,
+          status: "PENDING_APPROVAL",
+        },
+      });
+      data = {
+        totalProperties,
+        totalEmployees,
+        totalVisits,
+        totalPendingApprovalVisits,
+      };
+    } else if (role === user_role.ADMIN) {
+      // Total properties
+      const totalProperties = await prisma.property.count();
+      // Total users (only users)
+      const totalUsers = await prisma.user.count({
+        where: {
+          role: user_role.USER,
+        },
+      });
+      // Total visits
+      const totalVisits = await prisma.visit.count();
+      // Total pending approval visits
+      const totalPendingApprovalVisits = await prisma.visit.count({
+        where: {
+          status: "PENDING_APPROVAL",
+        },
+      });
+      data = {
+        totalProperties,
+        totalUsers,
+        totalVisits,
+        totalPendingApprovalVisits,
+      };
+    } else if (role === user_role.EMPLOYEE) {
+      return res.status(403).json({
+        status: "error",
+        message: "Dashboard info for employees will be added soon.",
+      });
+    } else {
+      return res.status(403).json({
+        status: "error",
+        message: "Unauthorized role for dashboard info.",
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Dashboard info fetched successfully",
+      data,
+    });
+  } catch (error) {
+    console.error("Error in dashboardInfo:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error fetching dashboard info",
+    });
+  }
+};
+
 export default {
   createProperty,
   getAllProperties,
@@ -1387,4 +1694,6 @@ export default {
   addPropertyImages,
   addPropertyRooms,
   getPropertiesByAddressSearch,
+  getAllPropertiesByRole,
+  dashboardInfo,
 };

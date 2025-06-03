@@ -26,7 +26,12 @@ export const isAuthenticated = (req, res, next) => {
       });
     }
     if (user) {
-      req.user = user;
+      if (user && user.password) {
+        const { password, ...userWithoutPassword } = user;
+        req.user = userWithoutPassword;
+      } else {
+        req.user = user;
+      }
       return next();
     }
 
@@ -49,7 +54,12 @@ export const isAuthenticated = (req, res, next) => {
           });
         }
 
-        req.user = googleUser;
+        if (googleUser && googleUser.password) {
+          const { password, ...userWithoutPassword } = googleUser;
+          req.user = userWithoutPassword;
+        } else {
+          req.user = googleUser;
+        }
         next();
       }
     )(req, res, next);
@@ -73,7 +83,12 @@ export const isAuthenticatedJWT = (req, res, next) => {
       });
     }
 
-    req.user = user;
+    if (user && user.password) {
+      const { password, ...userWithoutPassword } = user;
+      req.user = userWithoutPassword;
+    } else {
+      req.user = user;
+    }
     next();
   })(req, res, next);
 };
@@ -99,7 +114,12 @@ export const isAuthenticatedGoogle = (req, res, next) => {
       });
     }
 
-    req.user = user;
+    if (user && user.password) {
+      const { password, ...userWithoutPassword } = user;
+      req.user = userWithoutPassword;
+    } else {
+      req.user = user;
+    }
     next();
   })(req, res, next);
 };

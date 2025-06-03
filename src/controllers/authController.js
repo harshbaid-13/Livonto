@@ -37,7 +37,7 @@ const googleAuthCallback = (req, res) => {
  * @access Public
  */
 const adminLogin = async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, role } = req.body;
 
   try {
     // Check if input is email or username
@@ -55,6 +55,14 @@ const adminLogin = async (req, res) => {
       return res.status(401).json({
         status: "error",
         message: "Invalid credentials",
+      });
+    }
+
+    if (role !== admin.role) {
+      console.log("Invalid role");
+      return res.status(401).json({
+        status: "error",
+        message: "You are not authorized to access this account",
       });
     }
 

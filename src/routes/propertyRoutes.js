@@ -86,6 +86,20 @@ router.post(
   propertyController.addPropertyRooms
 );
 
+router.get(
+  "/role-based",
+  isAuthenticated,
+  requireRole([user_role.ADMIN, user_role.PROPERTY_OWNER, user_role.MANAGER]),
+  propertyController.getAllPropertiesByRole
+);
+
+router.get(
+  "/dashboard-info",
+  isAuthenticated,
+  requireRole([user_role.ADMIN, user_role.PROPERTY_OWNER, user_role.MANAGER]),
+  propertyController.dashboardInfo
+);
+
 router.get("/cities", propertyController.getAllCities);
 
 router.get("/address-search", propertyController.getPropertiesByAddressSearch);
