@@ -36,7 +36,7 @@ const createVisit = async (req, res) => {
       }
     });
 
-    if (pendingVisits >= 5) {
+    if (pendingVisits > 5) {
       return res.status(400).json({
         status: "error",
         message: "You can only apply for 5 visits at a time. Please wait for some of your visits to be processed."

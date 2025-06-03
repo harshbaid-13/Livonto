@@ -159,8 +159,100 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+/**
+ * @desc Get user profile by ID
+ * @route GET /profile/:id
+ * @access Private (Admin & Manager only)
+ */
+const getUserById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { role: userRole, id: userId } = req.user;
+
+    // Check if user has permission to view this profile
+    if (userRole === "MANAGER") {
+      // Manager can only view their own profile or their employees' profiles
+      const user = await prisma.user.findFirst({
+        where: {
+          id,
+          OR: [
+            { id: userId }, // Own profile
+            { managerId: userId }, // Employee's profile
+          ],
+        },
+      });
+
+      if (!user) {
+        return res.status(403).json({
+          status: "error",
+          message: "You don't have permission to view this profile",
+        });
+      }
+    }
+    // Admin can view any profile, no additional checks needed
+
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        city: true,
+        address: true,
+        profileImage: true,
+        occupation: true,
+        gender: true,
+        createdAt: true,
+        manager: {
+          select: {
+            id: true,
+            username: true,
+            gender: true,
+            name: true,
+            email: true,
+            phone: true,
+          },
+        },
+        employees: {
+          select: {
+            id: true,
+            gender: true,
+            username: true,
+            name: true,
+            email: true,
+            phone: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        status: "error",
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      status: "success",
+      message: "User profile fetched successfully",
+      data: user,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      status: "error",
+      message: "Failed to fetch user profile",
+    });
+  }
+};
+
 export default {
   updateProfile,
   getProfile,
   getAllUsers,
+  getUserById,
 };

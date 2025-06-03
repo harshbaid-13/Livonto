@@ -20,4 +20,12 @@ router.get(
   profileController.getAllUsers
 );
 
+// Add route for getting user by ID
+router.get(
+  "/:id",
+  isAuthenticated,
+  requireRole([user_role.ADMIN, user_role.MANAGER]),
+  profileController.getUserById
+);
+
 export default router;
