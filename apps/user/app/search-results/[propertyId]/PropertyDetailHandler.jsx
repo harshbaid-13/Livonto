@@ -1,13 +1,20 @@
 "use client";
 
-import "keen-slider/keen-slider.min.css"
-import { useKeenSlider } from "keen-slider/react"
+import "keen-slider/keen-slider.min.css";
+import { useKeenSlider } from "keen-slider/react";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Rating from "@mui/material/Rating";
 import BookVisit from "../../components/BookVisit";
 import { useParams } from "next/navigation";
-import { BookOpen, ChevronLeft, ChevronRight, DeleteIcon, LucideDelete, Share2 } from "lucide-react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  DeleteIcon,
+  LucideDelete,
+  Share2,
+} from "lucide-react";
 import { apiService } from "auth/services/apiService";
 import { toast } from "react-hot-toast";
 import { Loader } from "ui";
@@ -27,10 +34,8 @@ export default function PropertyDetails() {
     mode: "snap",
     slideChanged(slider) {
       setSelectedImage(slider.track.details.rel);
-      
     },
   });
-
 
   // Add these new states
   const [reviewRating, setReviewRating] = useState(0);
@@ -121,8 +126,6 @@ export default function PropertyDetails() {
       instanceRef.current.moveToIdx(selectedImage);
     }
   };
-
-
 
   useEffect(() => {
     const fetchAmenitiesAndRules = async () => {
@@ -273,22 +276,34 @@ export default function PropertyDetails() {
                 {property?.images && property.images.length > 0 ? (
                   <>
                     <button
-                      onClick={(e) => { e.stopPropagation(); instanceRef.current?.prev() }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        instanceRef.current?.prev();
+                      }}
                       className="absolute left-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
                       aria-label="Previous"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
                     <button
-                      onClick={(e) => { e.stopPropagation(); instanceRef.current?.next() }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        instanceRef.current?.next();
+                      }}
                       className="absolute right-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
                       aria-label="Next"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>
-                    <div className="keen-slider relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden" ref={sliderRef}>
+                    <div
+                      className="keen-slider relative aspect-video w-full border-[#5F259F] rounded-xl overflow-hidden"
+                      ref={sliderRef}
+                    >
                       {property.images.map((media, index) => (
-                        <div className="keen-slider__slide number-slide relative aspect-video w-full rounded-xl overflow-hidden" key={media.id}>
+                        <div
+                          className="keen-slider__slide number-slide relative aspect-video w-full rounded-xl overflow-hidden"
+                          key={media.id}
+                        >
                           {media.type === "VIDEO" ? (
                             <video
                               src={media.url}
@@ -317,7 +332,6 @@ export default function PropertyDetails() {
                 )}
               </div>
               <div></div>
-
 
               {/* <div className="col-span-1 w-full mx-auto">
                 <div className="pl-10 md:pl-0 flex md:grid w-full grid-cols-2 gap-x-4 md:gap-y-2 md:gap-x-1 overflow-x-scroll md:overflow-x-hidden md:overflow-y-scroll md:max-h-[500px] no-scrollbar">
@@ -411,29 +425,6 @@ export default function PropertyDetails() {
               </div> */}
             </div>
           </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
           {/* Property Details Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
@@ -747,37 +738,40 @@ export default function PropertyDetails() {
 
                 {/* Add Review Section */}
                 <div className="mb-8">
-                  {reviews.filter(rev => rev.userId === user?.id).length == 0 && <>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-                      Write a Review
-                    </h3>
-                    <div className="mb-4">
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Rating
-                      </label>
-                      <div className="flex items-center">
-                        <Rating
-  name="rating"
-  value={reviewRating}
-  onChange={(event, newValue) => setReviewRating(newValue)}
-  precision={1}
-  size="large"
-  sx={{
-    color: "#FFD700",
-    "& .MuiRating-iconFilled": {
-      color: "#FFD700",
-    },
-    "& .MuiRating-iconHover": {
-      color: "#FFD700",
-    },
-    "& .MuiRating-iconEmpty": {
-      color: "#555", // or "#888" for better visibility in dark mode
-    },
-  }}
-/>
-
+                  {reviews.filter((rev) => rev.userId === user?.id).length ==
+                    0 && (
+                    <>
+                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                        Write a Review
+                      </h3>
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Rating
+                        </label>
+                        <div className="flex items-center">
+                          <Rating
+                            name="rating"
+                            value={reviewRating}
+                            onChange={(event, newValue) =>
+                              setReviewRating(newValue)
+                            }
+                            precision={1}
+                            size="large"
+                            sx={{
+                              color: "#FFD700",
+                              "& .MuiRating-iconFilled": {
+                                color: "#FFD700",
+                              },
+                              "& .MuiRating-iconHover": {
+                                color: "#FFD700",
+                              },
+                              "& .MuiRating-iconEmpty": {
+                                color: "#555", // or "#888" for better visibility in dark mode
+                              },
+                            }}
+                          />
+                        </div>
                       </div>
-                    </div>
 
                       <textarea
                         className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F259F] focus:border-transparent"
@@ -862,5 +856,3 @@ export default function PropertyDetails() {
     </div>
   );
 }
-
-
