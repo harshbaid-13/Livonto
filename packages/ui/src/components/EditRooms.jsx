@@ -1,12 +1,12 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { occupancy_type } from "ui/lib/enums";
+import { occupancy_type, user_role } from "ui/lib/enums";
 import toast from "react-hot-toast";
 import { apiService } from "auth/services/apiService";
 import { Loader } from "./Loader";
 
-function EditRooms({ propertyId }) {
+function EditRooms({ propertyId, role=user_role.ADMIN }) {
   const router = useRouter();
   const editRoomRef = useRef(null);
   const [rooms, setRooms] = useState(null);
@@ -295,7 +295,7 @@ function EditRooms({ propertyId }) {
 
                         <div className="flex gap-2">
                           <button
-                            className="bg-indigo-600 hover:bg-indigo-900 text-white px-2 py-1 rounded-md"
+                            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#5F259F] hover:bg-[#4a1d7a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                             onClick={() => setEditRoom(room)}
                           >
                             Edit
@@ -315,17 +315,18 @@ function EditRooms({ propertyId }) {
                 </div>
 
                 {/* Add New Room Button */}
-                <div className="flex justify-end">
+                
+                {role === user_role.ADMIN && (<div className="flex justify-end">
                   <button
                     className="bg-[#5F259F] hover:bg-[#4a1d7a] text-white px-4 py-2 rounded-md"
                     onClick={() => setShowAddRoom(!showAddRoom)}
                   >
                     {showAddRoom ? "Cancel" : "Add New Room"}
                   </button>
-                </div>
+                </div>)}
 
                 {/* Add New Room Form */}
-                {showAddRoom && (
+                {showAddRoom && role === user_role.ADMIN && (
                   <div className="bg-gray-50 p-4 rounded-lg">
                     <h3 className="text-lg font-medium text-gray-900 mb-4">
                       Add New Room Configuration
@@ -514,7 +515,7 @@ function EditRooms({ propertyId }) {
                       Update Room Configuration
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
+                    {role === user_role.ADMIN && (<div>
                         <label
                           htmlFor="occupancyType"
                           className="block text-sm font-medium text-gray-700"
@@ -526,6 +527,7 @@ function EditRooms({ propertyId }) {
                           name="occupancyType"
                           value={editRoom.occupancyType}
                           onChange={handleEditRoomChange}
+                          disabled={role !== user_role.ADMIN}
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-gray-700"
                         >
                           <option value="">Select type</option>
@@ -545,8 +547,8 @@ function EditRooms({ propertyId }) {
                             {occupancy_type.OTHERS}
                           </option>
                         </select>
-                      </div>
-                      {editRoom.occupancyType === occupancy_type.OTHERS && (
+                      </div>)}
+                      {editRoom.occupancyType === occupancy_type.OTHERS && role === user_role.ADMIN && (
                         <div>
                           <label
                             htmlFor="numberOfBeds"
@@ -560,11 +562,12 @@ function EditRooms({ propertyId }) {
                             name="numberOfBeds"
                             value={editRoom.numberOfBeds || 0}
                             onChange={handleEditRoomChange}
+                          disabled={role !== user_role.ADMIN}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
                           />
                         </div>
                       )}
-                      <div>
+                      {role === user_role.ADMIN && (<div>
                         <label
                           htmlFor="name"
                           className="block text-sm font-medium text-gray-700"
@@ -576,12 +579,13 @@ function EditRooms({ propertyId }) {
                           id="name"
                           name="name"
                           value={editRoom.name}
+                          disabled={role !== user_role.ADMIN}
                           onChange={handleEditRoomChange}
                           placeholder="e.g., Single Sharing AC Room"
                           className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
                         />
-                      </div>
-                      <div>
+                      </div>)}
+                      {role === user_role.ADMIN && (<div>
                         <label
                           htmlFor="rent"
                           className="block text-sm font-medium text-gray-700"
@@ -597,11 +601,12 @@ function EditRooms({ propertyId }) {
                             id="rent"
                             name="rent"
                             value={editRoom.rent || 0}
-                            onChange={handleEditRoomChange}
+                          disabled={role !== user_role.ADMIN}
+                          onChange={handleEditRoomChange}
                             className="pl-7 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
                           />
                         </div>
-                      </div>
+                      </div>)}
 
                       {/* <div>
                         <label
@@ -633,7 +638,7 @@ function EditRooms({ propertyId }) {
                           name="numberOfRooms"
                           value={editRoom.numberOfRooms || 0}
                           onChange={handleEditRoomChange}
-                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                          className={`mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 ${role !== user_role.ADMIN ? "border-[#5F259F]" : ""}`}
                         />
                       </div>
                       <div>
@@ -653,6 +658,7 @@ function EditRooms({ propertyId }) {
                         />
                       </div>
                     </div>
+                    {role === user_role.ADMIN && (
                     <div>
                       <h2 className="text-xl font-semibold text-gray-900 my-4">
                         Amenities
@@ -664,6 +670,7 @@ function EditRooms({ propertyId }) {
                             <button
                               key={amenity.id}
                               type="button"
+                              disabled={role !== user_role.ADMIN}
                               onClick={() => handleAddAmenity(amenity.id)}
                               className={`px-3 py-1 rounded-full text-sm font-medium border ${
                                 editRoom.roomAmenities.includes(amenity.id)
@@ -676,7 +683,7 @@ function EditRooms({ propertyId }) {
                           ))}
                         </div>
                       </div>
-                    </div>
+                    </div>)}
 
                     <button
                       type="button"

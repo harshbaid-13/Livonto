@@ -1,11 +1,28 @@
+import { Poppins } from "next/font/google";
 import "./globals.css";
+import Providers from "./providers";
+import { Toaster } from "react-hot-toast";
+import { Footer, NavbarAdmin, WhatsAppButton } from "ui";
 
-export default function DashboardLayout({ children }) {
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+export const metadata = {
+  title: "Livonto Dashboard",
+};
+
+export default async function RootLayout({ children }) {
   return (
-    <html>
-      <body>
-        <header>Dashboard Nav – placeholder</header>
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${poppins.className} antialiased max-w-full mx-auto`}>
+        <Providers>
+          <NavbarAdmin headline={"Dashboard"} />
+          {children}
+          <WhatsAppButton />
+        </Providers>
+        <Toaster position="bottom-center" />
       </body>
     </html>
   );

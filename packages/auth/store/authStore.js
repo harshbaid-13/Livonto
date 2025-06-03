@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import Cookies from "js-cookie";
 import { apiService } from "auth/services/apiService";
-
+import { user_role } from "ui/lib/enums";
 const useAuthStore = create((set, get) => ({
   user: null,
   token: null,
   isHydrated: false,
+  role: user_role.ADMIN,
   count: 0,
   increment: () => set((state) => ({ count: state.count + 1 })),
   hydrate: async () => {
@@ -32,12 +33,12 @@ const useAuthStore = create((set, get) => ({
     }
   },
 
-  login: async (credentials) => {
+  login: async (credentials, role) => {
     try {
       const { data, error } = await apiService({
         url: "/auth/admin/login",
         method: "POST",
-        data: credentials,
+        data: {...credentials, role},
       });
 
       if (error) throw new Error(error.message);

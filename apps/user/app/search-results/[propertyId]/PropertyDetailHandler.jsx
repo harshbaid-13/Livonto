@@ -348,7 +348,14 @@ export default function PropertyDetails() {
                               fill
                               className="object-cover"
                             />
-                            <div className={"absolute inset-0 flex items-center justify-center bg-[#5F259F] group-hover:opacity-80 transition-opacity " + (selectedImage === index ? " opacity-80" : " opacity-0")}>
+                            <div
+                              className={
+                                "absolute inset-0 flex items-center justify-center bg-[#5F259F] group-hover:opacity-80 transition-opacity " +
+                                (selectedImage === index
+                                  ? " opacity-80"
+                                  : " opacity-0")
+                              }
+                            >
                               <p className="text-white text-sm">
                                 {media.title || `Video ${index + 1}`}
                               </p>
@@ -384,7 +391,14 @@ export default function PropertyDetails() {
                               fill
                               className="object-cover"
                             />
-                            <div className={"absolute inset-0 flex items-center justify-center bg-[#5F259F] group-hover:opacity-80 transition-opacity " + (selectedImage === index ? " opacity-80" : " opacity-0")}>
+                            <div
+                              className={
+                                "absolute inset-0 flex items-center justify-center bg-[#5F259F] group-hover:opacity-80 transition-opacity " +
+                                (selectedImage === index
+                                  ? " opacity-80"
+                                  : " opacity-0")
+                              }
+                            >
                               <p className="text-white text-sm">
                                 {media.title || `View ${index + 1}`}
                               </p>
@@ -467,11 +481,9 @@ export default function PropertyDetails() {
               <p className="text-gray-500 mb-1">Preferred Tenants</p>
               <p className="font-medium">{property?.preferredTenants || "-"}</p>
             </div>
-
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-
             <div>
               <p className="text-gray-500 mb-1">Total Number of Beds</p>
               <p className="font-medium">{property?.totalBeds || "-"}</p>
@@ -484,14 +496,18 @@ export default function PropertyDetails() {
             </div>
           </div>
           <div>
-            {property?.landmarks && property.landmarks.length > 0 && <div>
-              <p className="text-gray-500 mb-1">Landmarks</p>
-              <ul className="list-disc pl-5">
-                {property.landmarks.map((landmark, index) => (
-                  <li key={index} className="font-medium">{landmark}</li>
-                ))}
-              </ul>
-            </div>}
+            {property?.landmarks && property.landmarks.length > 0 && (
+              <div>
+                <p className="text-gray-500 mb-1">Landmarks</p>
+                <ul className="list-disc pl-5">
+                  {property.landmarks.map((landmark, index) => (
+                    <li key={index} className="font-medium">
+                      {landmark}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {/* Property Details */}
@@ -526,26 +542,9 @@ export default function PropertyDetails() {
                       key={index}
                       className="border dark:bg-[rgba(255,255,255,0.18)] dark:text-white rounded-lg overflow-hidden"
                     >
-
-
-
-
-
                       <div className="relative h-48 w-full">
                         <RoomMediaCarousel property={property} room={room} />
                       </div>
-
-
-
-
-
-
-
-
-
-
-
-
                       <div className="p-4">
                         <h3 className="text-xl font-semibold mb-2">
                           {room.occupancyType}
@@ -585,6 +584,7 @@ export default function PropertyDetails() {
                               Total Beds
                             </span>
                             <span className="font-medium">
+                              {room.numberOfRooms}
                               {room.numberOfRooms}
                             </span>
                           </div>
@@ -629,7 +629,10 @@ export default function PropertyDetails() {
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   Amenities
                 </h2>
-                {(!property?.propertyAmenities || property.propertyAmenities.length == 0) ? "No amenities" :
+                {!property?.propertyAmenities ||
+                property.propertyAmenities.length == 0 ? (
+                  "No amenities"
+                ) : (
                   <div className="grid grid-cols-3 gap-4">
                     {property?.propertyAmenities?.map((amenityId, index) => {
                       // Find matching amenity from amenitiesList using the ID
@@ -649,11 +652,14 @@ export default function PropertyDetails() {
                             height="40"
                             className="dark:brightness-200"
                           />
-                          <span className="mt-2 text-center">{matchingAmenity.name}</span>
+                          <span className="mt-2 text-center">
+                            {matchingAmenity.name}
+                          </span>
                         </div>
                       ) : null;
                     })}
-                  </div>}
+                  </div>
+                )}
               </div>
 
               {/* Rules Section */}
@@ -661,7 +667,10 @@ export default function PropertyDetails() {
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   House Rules
                 </h2>
-                {(!property?.propertyHouseRules || property.propertyHouseRules.length == 0) ? "No house rules" :
+                {!property?.propertyHouseRules ||
+                property.propertyHouseRules.length == 0 ? (
+                  "No house rules"
+                ) : (
                   <div className="grid grid-cols-3 gap-4">
                     {property?.propertyHouseRules?.map((ruleId, index) => {
                       // Find matching rule from houseRulesList using the ID
@@ -681,11 +690,14 @@ export default function PropertyDetails() {
                             height="40"
                             className="dark:brightness-200"
                           />
-                          <span className="mt-2 text-center">{matchingRule.rule}</span>
+                          <span className="mt-2 text-center">
+                            {matchingRule.rule}
+                          </span>
                         </div>
                       ) : null;
                     })}
-                  </div>}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -767,21 +779,22 @@ export default function PropertyDetails() {
                       </div>
                     </div>
 
-                    <textarea
-                      className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F259F] focus:border-transparent"
-                      rows="4"
-                      placeholder="Share your experience..."
-                      value={reviewText}
-                      onChange={(e) => setReviewText(e.target.value)}
-                    ></textarea>
-                    <button
-                      className="mt-4 px-6 py-2 bg-[#5F259F] text-white rounded-lg hover:bg-[#4a1d7a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      onClick={handleSubmitReview}
-                      disabled={submitting}
-                    >
-                      {submitting ? "Submitting..." : "Submit Review"}
-                    </button>
-                  </>}
+                      <textarea
+                        className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5F259F] focus:border-transparent"
+                        rows="4"
+                        placeholder="Share your experience..."
+                        value={reviewText}
+                        onChange={(e) => setReviewText(e.target.value)}
+                      ></textarea>
+                      <button
+                        className="mt-4 px-6 py-2 bg-[#5F259F] text-white rounded-lg hover:bg-[#4a1d7a] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={handleSubmitReview}
+                        disabled={submitting}
+                      >
+                        {submitting ? "Submitting..." : "Submit Review"}
+                      </button>
+                    </>
+                  )}
                 </div>
 
                 {/* Reviews */}
@@ -808,7 +821,6 @@ export default function PropertyDetails() {
                         </div>
                       </div>
                       <div className="flex gap-2 items-end ">
-
                         <p className="text-gray-600 dark:text-gray-400">
                           {review.review || "No written review"}
                         </p>
@@ -828,11 +840,11 @@ export default function PropertyDetails() {
                                 d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
                                 clipRule="evenodd"
                               />
-                            </svg> Delete
+                            </svg>{" "}
+                            Delete
                           </button>
                         )}
                       </div>
-
                     </div>
                   ))}
                 </div>

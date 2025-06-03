@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "auth/store/authStore";
 
-function LoginForm() {
+function LoginForm({role}) {
   const router = useRouter();
   const login = useAuthStore((state) => state.login);
   const [formData, setFormData] = useState({
@@ -20,7 +20,7 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const { success, error } = await login(formData);
+      const { success, error } = await login(formData, role);
 
       if (!success) {
         throw new Error(error);

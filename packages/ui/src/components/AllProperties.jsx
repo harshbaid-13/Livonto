@@ -6,13 +6,15 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader } from "./Loader";
 import { Button } from "ui/button";
+import ContactCard from "./ContactCard";
+import { Chip } from "@mui/material";
 
-function AllProperties({ role, limit=10 }) {
+function AllProperties({ role, limit = 10 }) {
   const [properties, setProperties] = useState([]);
   const [users, setUsers] = useState([]);
   const [selectedManager, setSelectedManager] = useState();
   const [selectedOwner, setSelectedOwner] = useState();
-  const [selectedStatus, setSelectedStatus] = useState("UNLISTED");
+  const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const fetchUsers = async () => {
@@ -35,16 +37,25 @@ function AllProperties({ role, limit=10 }) {
       setLoading(false);
     }
   };
-
+  const ChipColor = (status) => {
+    if (status === property_status.UNLISTED) return "#6B7280"; // Gray
+    if (status === property_status.AVAILABLE) return "#22C55E"; // Green
+    if (status === property_status.OCCUPIED) return "#EF4444"; // Red
+    if (status === property_status.PENDING_APPROVAL) return "#F59E42"; // Orange
+    if (status === property_status.REJECTED) return "#9B1C1C"; // Dark Red
+    return "#A3A3A3"; // Default Gray
+  };
   useEffect(() => {
-    fetchUsers();
+    if (role === user_role.ADMIN) {
+      fetchUsers();
+    }
   }, [selectedManager, selectedOwner]);
 
   const fetchProperties = async () => {
     setLoading(true);
     try {
       const response = await apiService({
-        url: `/property/all?limit=${limit}`,
+        url: `/property/role-based`,
         method: "GET",
         params: { status: selectedStatus },
       });
@@ -135,14 +146,30 @@ function AllProperties({ role, limit=10 }) {
     }
   };
 
-  
+  console.log(role);
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-accent-foreground mb-8">
-          All Properties
-        </h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold text-accent-foreground mb-8">
+            All Properties
+          </h1>
+          <div className="flex items-center gap-1">
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="rounded-md border-gray-300 text-xs"
+            >
+              <option value="ALL">Status : ALL</option>
+              {Object.values(property_status).map((status) => (
+                <option key={status} value={status}>
+                  Status : {status}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
         <div className="bg-white rounded-lg shadow-lg overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -154,11 +181,31 @@ function AllProperties({ role, limit=10 }) {
                 >
                   Property Name
                 </th>
+                <th
+                  scope="col"
+                  className="px-1 py-1 text-xs font-medium text-gray-500 uppercase tracking-tight text-wrap text-center"
+                  style={{ minWidth: "100px", width: "1%" }}
+                >
+                  Completed Visits
+                </th>
+                <th
+                  scope="col"
+                  className="px-1 py-1 text-center text-xs font-medium text-gray-500 uppercase tracking-tight text-wrap"
+                  style={{ minWidth: "100px", width: "1%" }}
+                >
+                  Today's Expected Visits
+                </th>
+                <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Property Status
+                    </th>
                 {role === user_role.ADMIN && (
                   <>
                     <th
                       scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
                       Manager
                     </th>
@@ -168,24 +215,7 @@ function AllProperties({ role, limit=10 }) {
                     >
                       Property Owner
                     </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      <div className="flex items-center gap-1">
-                        <select
-                          value={selectedStatus}
-                          onChange={(e) => setSelectedStatus(e.target.value)}
-                          className="rounded-md border-gray-300 text-xs"
-                        >
-                          {Object.values(property_status).map((status) => (
-                            <option key={status} value={status}>
-                              Status : {status}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </th>
+                    
                     <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -202,22 +232,28 @@ function AllProperties({ role, limit=10 }) {
                     >
                       Employee
                     </th> */}
+                  </>
+                )}
+                {role === user_role.PROPERTY_OWNER && (
+                  <>
                     <th
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Status
+                      Managed By
                     </th>
+                    {/* <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      Actions
+                    </th> */}
                   </>
                 )}
-                {role === user_role.PROPERTY_OWNER && (
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                )}
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                ></th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -266,15 +302,59 @@ function AllProperties({ role, limit=10 }) {
                         </div>
                       )}
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-[#5F259F] font-bold text-lg text-center">
+                      {property?.totalCompletedVisits}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-[#5F259F] font-bold text-lg text-center">
+                      {property?.todaysExpectedVisits}
+                    </td>
+                    {role !== user_role.ADMIN && (
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <Chip
+                          label={property.status}
+                          style={{
+                            backgroundColor: ChipColor(property.status),
+                            fontWeight: "semibold",
+                            color: "#fff",
+                          }}
+                        />
+                      </td>
+                    )}
+                        {role === user_role.ADMIN && (
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <select
+                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-sm text-gray-500"
+                              value={property.status}
+                              onChange={(e) => {
+                                const newStatus = e.target.value;
+                                updatePropertyStatus(property.id, newStatus);
+                              }}
+                            >
+                              {Object.values(property_status).map((status) => (
+                                <option key={status} value={status}>
+                                  {status}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                        )}
                     {role === user_role.ADMIN && (
                       <>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div className="flex items-center">
-                            <span className="mr-2">
-                              {property?.manager?.username ||
+                          <div className="flex items-center gap-4">
+                            <ContactCard
+                              name={
                                 property?.manager?.name ||
-                                "No manager assigned"}
-                            </span>
+                                property?.manager?.username ||
+                                "Not Assigned"
+                              }
+                              email={property?.manager?.email}
+                              image={
+                                property?.manager?.profileImage ||
+                                "/manager.jpg"
+                              }
+                              phone={property?.manager?.phone}
+                            />
                             <button
                               onClick={() => {
                                 setSelectedManager(user_role.MANAGER);
@@ -304,23 +384,28 @@ function AllProperties({ role, limit=10 }) {
                                 Change Manager
                               </h3>
                               <select className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                <option value={property?.manager?.id}>{property?.manager?.username}</option>
+                                <option value={property?.manager?.id}>
+                                  {property?.manager?.username}
+                                </option>
                                 {users
                                   .filter(
                                     (user) =>
                                       user.role === user_role.MANAGER ||
                                       user.role === user_role.ADMIN
                                   )
-                                  .map((user) => 
-                                    property?.manager?.username !== user.username && (
-                                      <option key={user.id} value={user.id}>
-                                        {user.username}
-                                      </option>
-                                    )
+                                  .map(
+                                    (user) =>
+                                      property?.manager?.username !==
+                                        user.username && (
+                                        <option key={user.id} value={user.id}>
+                                          {user.username}
+                                        </option>
+                                      )
                                   )}
                               </select>
                               <div className="flex justify-end gap-3">
-                                <Button variant="outline"
+                                <Button
+                                  variant="outline"
                                   onClick={() =>
                                     document
                                       .getElementById(
@@ -386,19 +471,23 @@ function AllProperties({ role, limit=10 }) {
                                 Change Owner
                               </h3>
                               <select className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500">
-                                <option value={property?.owner?.id}>{property?.owner?.username}</option>
+                                <option value={property?.owner?.id}>
+                                  {property?.owner?.username}
+                                </option>
                                 {users
                                   .filter(
                                     (user) =>
                                       user.role === user_role.PROPERTY_OWNER ||
                                       user.role === user_role.ADMIN
                                   )
-                                  .map((user) =>
-                                    property?.owner?.username !== user.username && (
-                                      <option key={user.id} value={user.id}>
-                                        {user.username}
-                                      </option>
-                                    )
+                                  .map(
+                                    (user) =>
+                                      property?.owner?.username !==
+                                        user.username && (
+                                        <option key={user.id} value={user.id}>
+                                          {user.username}
+                                        </option>
+                                      )
                                   )}
                               </select>
                               <div className="flex justify-end gap-3">
@@ -435,22 +524,8 @@ function AllProperties({ role, limit=10 }) {
                             </div>
                           </dialog>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <select
-                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-sm text-gray-500"
-                            value={property.status}
-                            onChange={(e) => {
-                              const newStatus = e.target.value;
-                              updatePropertyStatus(property.id, newStatus);
-                            }}
-                          >
-                            {Object.values(property_status).map((status) => (
-                              <option key={status} value={status}>
-                                {status}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
+                        
+                        
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                           <button
                             onClick={() =>
@@ -536,6 +611,28 @@ function AllProperties({ role, limit=10 }) {
                         </td>
                       </>
                     )}
+
+                    {role === user_role.PROPERTY_OWNER && (
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div className="flex items-center">
+                          {property?.manager ? (<ContactCard
+                            name={
+                              property?.manager?.name ||
+                              property?.manager?.username ||
+                              "Not Assigned"
+                            }
+                            email={property?.manager?.email}
+                            image={
+                              property?.manager?.profileImage || "/manager.jpg"
+                            }
+                            phone={property?.manager?.phone}
+                          />) : (<span className="text-sm font-medium text-gray-900 dark:text-white">
+                            Not Assigned
+                          </span>)}
+                        </div>
+                      </td>
+                    )}
+
                     {role === user_role.MANAGER && (
                       <>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -549,6 +646,7 @@ function AllProperties({ role, limit=10 }) {
                           onClick={() =>
                             router.push(`/all-property/${property.id}/rooms`)
                           }
+                          disabled={property.status === property_status.PENDING_APPROVAL || property.status === property_status.REJECTED}
                         >
                           Edit
                         </Button>
