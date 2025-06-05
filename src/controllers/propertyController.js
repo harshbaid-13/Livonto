@@ -3,6 +3,7 @@ import {
   occupancy_type,
   property_status,
   user_role,
+  visit_status,
 } from "@prisma/client";
 import cloudinary from "cloudinary";
 const prisma = new PrismaClient();
@@ -44,7 +45,7 @@ const createProperty = async (req, res) => {
       rooms,
       images,
     } = req.body;
-
+    console.log("rooms", rooms);
     if (!name || !address || !city) {
       return res.status(400).json({
         status: "error",
@@ -58,6 +59,8 @@ const createProperty = async (req, res) => {
         (sum, room) => sum + Number(room.numberOfAvailableRooms),
         0
       ) || 0;
+    console.log("totalBeds", totalBeds);
+    console.log("totalAvailableBeds", totalAvailableBeds);
     let hasAvailableRoomsGreaterThanRooms = false;
     rooms?.forEach((room) => {
       if (Number(room.numberOfAvailableRooms) > Number(room.numberOfRooms)) {
@@ -735,7 +738,7 @@ const updateRoomDetails = async (req, res) => {
       // Property owners can only update room numbers
       updateData = {
         numberOfRooms: numberOfRooms ? Number(numberOfRooms) : undefined,
-        numberOfAvailableRooms: numberOfAvailableRooms
+        numberOfAvailableRooms: numberOfAvailableRooms >= 0
           ? Number(numberOfAvailableRooms)
           : undefined,
       };
@@ -779,12 +782,35 @@ const updateRoomDetails = async (req, res) => {
         (sum, room) => sum + (room.numberOfAvailableRooms || 0),
         0
       );
+      // If property was OCCUPIED but now has available rooms, set status to UNLISTED
+      const property = await prisma.property.findUnique({
+        where: { id: existingRoom.property.id },
+        select: { status: true }
+      });
 
+      if (
+        property.status === property_status.OCCUPIED &&
+        totalAvailableBeds > 0
+      ) {
+        await prisma.property.update({
+          where: { id: existingRoom.property.id },
+          data: {
+            status: property_status.UNLISTED,
+          },
+        });
+      }
+      if (totalAvailableBeds === 0) {
+        await prisma.property.update({
+          where: { id: existingRoom.property.id },
+          data: {
+            status: property_status.OCCUPIED,
+          },
+        });
+      }
       // Update property with new totals
       await prisma.property.update({
         where: { id: existingRoom.property.id },
         data: {
-          totalBeds,
           totalAvailableBeds,
         },
       });
@@ -1383,7 +1409,7 @@ const getAllPropertiesByRole = async (req, res) => {
       limit = 10,
       search,
       city,
-      status = property_status.AVAILABLE,
+      status = "ALL",
     } = req.query;
 
     let where = {};
@@ -1391,19 +1417,25 @@ const getAllPropertiesByRole = async (req, res) => {
     // Role-based filtering
     if (req.user.role === user_role.ADMIN) {
       // Admin can see all properties
-      where = status === "ALL" ? {} : { status };
+      if (status === "ALL") {
+        where = {};
+      } else {
+        where = { status };
+      }
     } else if (req.user.role === user_role.PROPERTY_OWNER) {
       // Property owner sees only their properties
-      where = {
-        ownerId: req.user.id,
-        ...(status === "ALL" ? {} : { status }),
-      };
+      if (status === "ALL") {
+        where = { ownerId: req.user.id };
+      } else {
+        where = { ownerId: req.user.id, status };
+      }
     } else if (req.user.role === user_role.MANAGER) {
       // Manager sees only properties they manage
-      where = {
-        managerId: req.user.id,
-        ...(status === "ALL" ? {} : { status }),
-      };
+      if (status === "ALL") {
+        where = { managerId: req.user.id };
+      } else {
+        where = { managerId: req.user.id, status };
+      }
     } else {
       return res.status(403).json({
         status: "error",
@@ -1496,7 +1528,7 @@ const getAllPropertiesByRole = async (req, res) => {
       by: ['propertyId'],
       where: {
         propertyId: { in: propertyIds },
-        status: 'COMPLETED',
+        status: visit_status.COMPLETED,
       },
       _count: true,
     });
@@ -1571,6 +1603,7 @@ const dashboardInfo = async (req, res) => {
         where: {
           property: {
             ownerId: id,
+            status: visit_status.COMPLETED,
           },
         },
       });
