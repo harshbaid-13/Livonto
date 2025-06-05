@@ -11,7 +11,10 @@ const useAuthStore = create((set, get) => ({
   hydrate: async () => {
     try {
       const token = Cookies.get("token");
-      if (!token) {set({ isHydrated: true });return;}
+      if (!token) {
+        set({ isHydrated: true });
+        return;
+      }
 
       set({ token });
 
@@ -37,17 +40,16 @@ const useAuthStore = create((set, get) => ({
       const { data, error } = await apiService({
         url: "/auth/admin/login",
         method: "POST",
-        data: {...credentials, role},
+        data: { ...credentials, role },
       });
 
       if (error) throw new Error(error.message);
 
       Cookies.set("token", data.token, {
-          secure: process.env.NODE_ENV === "production",
-          sameSite: process.env.NODE_ENV === "production" ? "None" : "lax",
-          domain: process.env.NODE_ENV === "production" ? ".livonto.in" : undefined,
-          path: "/",
-        });
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
+        path: "/",
+      });
 
       set({ token: data.token });
 
@@ -72,7 +74,6 @@ const useAuthStore = create((set, get) => ({
   logout: () => {
     Cookies.remove("token", {
       path: "/",
-      domain: process.env.NODE_ENV === "production" ? ".livonto.in" : undefined,
     });
     set({ user: null, token: null, isHydrated: false });
   },
@@ -81,8 +82,7 @@ const useAuthStore = create((set, get) => ({
     try {
       Cookies.set("token", token, {
         secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "None" : "lax",
-        domain: process.env.NODE_ENV === "production" ? ".livonto.in" : undefined,
+        sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
         path: "/",
       });
 

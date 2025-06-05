@@ -20,7 +20,7 @@ function NavbarAdmin({ headline }) {
   };
 
   return (
-    <nav className="dark:bg-black bg-white dark:border-gray-800 border-gray-200 sticky top-0 z-50 hidden md:block">
+    <nav className="dark:bg-black bg-white dark:border-gray-800 border-gray-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -35,8 +35,8 @@ function NavbarAdmin({ headline }) {
             {token && (
               <>
                 {(role === user_role.ADMIN ||
-                  role === user_role.MANAGER ||
-                  role === user_role.PROPERTY_OWNER) && (
+                  // role === user_role.PROPERTY_OWNER ||
+                  role === user_role.MANAGER) && (
                   <Link
                     href="/all-property"
                     className={`${
@@ -99,7 +99,7 @@ function NavbarAdmin({ headline }) {
                   </Link>
                 )}
 
-                {role === user_role.PROPERTY_OWNER && (
+                {/* {role === user_role.PROPERTY_OWNER && (
                   <Link
                     href="/apply-property"
                     className={`${
@@ -110,13 +110,19 @@ function NavbarAdmin({ headline }) {
                   >
                     Apply Property
                   </Link>
-                )}
-                <Link
+                )} */}
+                {role=== user_role.PROPERTY_OWNER ? <Link
+                  href={"/all-property"}
+                  className="px-4 py-2 rounded-md text-white text-base bg-[#5F259F] border-[#5F259F] border-2 hover:bg-[#4a1d7a] font-medium transition-all duration-300 hover:shadow-lg hover:shadow-[#5F259F]/30"
+                >
+                  See Properties
+                </Link> : <Link
                   href={"/my-profile"}
                   className="px-4 py-2 rounded-md text-white text-base bg-[#5F259F] border-[#5F259F] border-2 hover:bg-[#4a1d7a] font-medium transition-all duration-300 hover:shadow-lg hover:shadow-[#5F259F]/30"
                 >
                   <CircleUserRound />
-                </Link>
+                </Link>}
+                {}
                 <button
                   onClick={handleSignOut}
                   className="px-4 py-2 rounded-md text-[#5F259F] bg-white border-[#5F259F] border-2 hover:bg-slate-100 font-medium transition-all duration-300 hover:shadow-lg box-border"

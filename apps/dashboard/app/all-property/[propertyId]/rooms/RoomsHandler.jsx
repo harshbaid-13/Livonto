@@ -1,7 +1,8 @@
 "use client";
-import { EditRooms, user_role, Loader } from "ui";
+import { user_role, Loader } from "ui";
 import { useProtectedRoute } from "auth/hooks/useProtectedRoute";
 import { useParams } from "next/navigation";
+import { EditRooms } from "./EditRooms";
 
 export default function EditRoomsPage() {
   const { user, isLoading } = useProtectedRoute([user_role.PROPERTY_OWNER]);

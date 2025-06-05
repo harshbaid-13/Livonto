@@ -133,8 +133,8 @@ function Footer() {
                 
 
                 <span>
-                  <Link href="tel:6293010501" target="_blank" className="hover:underline hover:text-white">6293010501</Link>{", "}
-                  <Link href="tel:7047133182" target="_blank" className="hover:underline hover:text-white">7047133182</Link>{", "}
+                  <Link href="tel:6293010501" target="_blank" className="hover:underline hover:text-white">6293010501</Link>{" | "}
+                  <Link href="tel:7047133182" target="_blank" className="hover:underline hover:text-white">7047133182</Link>{" | "}
                   <Link href="tel:9831068248" target="_blank" className="hover:underline hover:text-white">9831068248</Link>
                 </span>
               </li>

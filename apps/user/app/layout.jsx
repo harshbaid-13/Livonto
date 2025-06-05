@@ -4,6 +4,7 @@ import Providers from "./providers";
 import { Toaster } from "react-hot-toast";
 import { Footer, WhatsAppButton } from "ui";
 import { Navbar } from "./components/Navbar";
+import Link from "next/link";
 
 const poppins = Poppins({
   subsets: ["latin"],

@@ -9,7 +9,7 @@ import { Button } from "ui/button";
 import ContactCard from "./ContactCard";
 import { Chip } from "@mui/material";
 
-function AllProperties({ role, limit = 10 }) {
+function AllProperties({ role, limit = 100 }) {
   const [properties, setProperties] = useState([]);
   const [users, setUsers] = useState([]);
   const [selectedManager, setSelectedManager] = useState();
@@ -55,7 +55,7 @@ function AllProperties({ role, limit = 10 }) {
     setLoading(true);
     try {
       const response = await apiService({
-        url: `/property/role-based`,
+        url: `/property/role-based?limit=${limit}`,
         method: "GET",
         params: { status: selectedStatus },
       });
@@ -283,7 +283,12 @@ function AllProperties({ role, limit = 10 }) {
                         href={`/all-property/${property.id}/detail`}
                         className="text-[#5F259F] hover:underline text-lg"
                       >
+                        <div className="flex flex-col items-start">
                         {property?.name}
+                        <span className="text-sm text-gray-500">
+                          {property?.address}
+                        </span>
+                        </div>
                       </Link>
                       {role === user_role.ADMIN && (
                         <div className="flex gap-2">

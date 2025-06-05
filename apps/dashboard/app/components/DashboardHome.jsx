@@ -3,6 +3,7 @@
 import { apiService } from "auth/services/apiService";
 import { useState, useEffect } from "react";
 import { Loader } from "ui";
+import Link from "next/link";
 
 export default function DashboardHome({ username, name, role }) {
   const [stats, setStats] = useState({
@@ -95,34 +96,40 @@ export default function DashboardHome({ username, name, role }) {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <Link href="/all-property">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h3 className="text-xl font-semibold mb-2">Available</h3>
+            <h3 className="text-xl font-semibold mb-2">Properties</h3>
             <p className="text-3xl font-bold text-[#5F259F]">
               {stats.totalAvailableProperties}
             </p>
-            <p className="text-gray-500 mt-2">properties are available.</p>
+            <p className="text-gray-500 mt-2">number of properties are available.</p>
           </div>
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+          </Link>
+          {/* <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
             <h3 className="text-xl font-semibold mb-2">Pending Approval</h3>
             <p className="text-3xl font-bold text-[#5F259F]">
               {stats.totalPendingApprovalProperties}
             </p>
             <p className="text-gray-500 mt-2">properties are awaiting approval.</p>
-          </div>
+          </div> */}
+          <Link href="/all-property">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
             <h3 className="text-xl font-semibold mb-2">Visits</h3>
             <p className="text-3xl font-bold text-[#5F259F]">
               {stats.totalVisits}
             </p>
-            <p className="text-gray-500 mt-2">have visited your property.</p>
+            <p className="text-gray-500 mt-2">number of people have visited your property.</p>
           </div>
+          </Link>
+          <Link href="/all-property">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
             <h3 className="text-xl font-semibold mb-2">Today's Visits</h3>
             <p className="text-3xl font-bold text-[#5F259F]">
               {stats.todaysVisits}
             </p>
-            <p className="text-gray-500 mt-2">are visiting your property.</p>
+            <p className="text-gray-500 mt-2">number of people are visiting your property.</p>
           </div>
+          </Link>
         </div>
       </div>
     </div>
