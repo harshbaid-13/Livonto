@@ -181,6 +181,10 @@ function AllProperties({ role, limit = 100 }) {
                 >
                   Property Name
                 </th>
+                {role === user_role.PROPERTY_OWNER && (
+                      <th>
+                      </th>
+                    )}
                 <th
                   scope="col"
                   className="px-1 py-1 text-xs font-medium text-gray-500 uppercase tracking-tight text-wrap text-center"
@@ -285,7 +289,7 @@ function AllProperties({ role, limit = 100 }) {
                       >
                         <div className="flex flex-col items-start">
                         {property?.name}
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-gray-500 text-wrap w-96">
                           {property?.address}
                         </span>
                         </div>
@@ -307,6 +311,18 @@ function AllProperties({ role, limit = 100 }) {
                         </div>
                       )}
                     </td>
+                    {role === user_role.PROPERTY_OWNER && (
+                      <td>
+                        <Button
+                          onClick={() =>
+                            router.push(`/all-property/${property.id}/rooms`)
+                          }
+                          disabled={property.status === property_status.PENDING_APPROVAL || property.status === property_status.REJECTED}
+                        >
+                          Edit
+                        </Button>
+                      </td>
+                    )}
                     <td className="px-6 py-4 whitespace-nowrap text-[#5F259F] font-bold text-lg text-center">
                       {property?.totalCompletedVisits}
                     </td>
@@ -645,18 +661,7 @@ function AllProperties({ role, limit = 100 }) {
                         </td>
                       </>
                     )}
-                    {role === user_role.PROPERTY_OWNER && (
-                      <td>
-                        <Button
-                          onClick={() =>
-                            router.push(`/all-property/${property.id}/rooms`)
-                          }
-                          disabled={property.status === property_status.PENDING_APPROVAL || property.status === property_status.REJECTED}
-                        >
-                          Edit
-                        </Button>
-                      </td>
-                    )}
+                    
                   </tr>
                 ))
               )}
