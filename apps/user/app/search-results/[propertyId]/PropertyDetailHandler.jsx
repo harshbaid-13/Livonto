@@ -20,10 +20,10 @@ import { toast } from "react-hot-toast";
 import { Loader } from "ui";
 import { useAuthStore } from "auth/store/authStore";
 import RoomMediaCarousel from "../MediaCarousel";
-
+import { useRouter } from "next/navigation";
 export default function PropertyDetails() {
   const { propertyId } = useParams();
-
+  const router = useRouter();
   // New state to hold property data
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -68,6 +68,10 @@ export default function PropertyDetails() {
           url: `/property/detail/${propertyId}`,
           method: "GET",
         });
+        if (error?.message === "Property not found") {
+          router.push("/");
+          return;
+        }
         if (error) {
           console.error("Error fetching property:", error);
           return;
@@ -575,7 +579,6 @@ export default function PropertyDetails() {
                               Total Beds
                             </span>
                             <span className="font-medium">
-                              {room.numberOfRooms}
                               {room.numberOfRooms}
                             </span>
                           </div>

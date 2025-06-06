@@ -254,7 +254,7 @@ function Visits({ role }) {
                     <tr className="border-none">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
                         <Link
-                          href={`https://${process.env.NEXT_PUBLIC_URL}/search-results/${visit.propertyId}`}
+                          href={`${process.env.NEXT_PUBLIC_URL}/search-results/${visit.propertyId}`}
                           target="_blank"
                         >
                           {visit?.property?.name}

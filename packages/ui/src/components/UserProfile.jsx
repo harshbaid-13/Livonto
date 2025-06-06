@@ -4,14 +4,13 @@ import { useState, useEffect } from "react";
 import { apiService } from "auth/services/apiService";
 import { UserCircle } from "lucide-react";
 import { Loader } from "./Loader";
+import { useRouter } from "next/navigation";
+
 
 function UserProfile({ userId }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  console.log("Current profile state:", profile);
-  console.log("UserProfile component rendered with userId:", userId);
-
+  const router = useRouter();
   const fetchUserProfile = async () => {
     console.log("fetchUserProfile called with userId:", userId);
     setLoading(true);
@@ -20,11 +19,9 @@ function UserProfile({ userId }) {
         url: `/profile/${userId}`,
         method: "GET",
       });
-
-      console.log("Raw API Response:", response);
-
       if (response.error) {
         console.error("Error fetching user profile:", response.error);
+        router.push("/my-visits");
         return;
       }
 
