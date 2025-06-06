@@ -170,7 +170,7 @@ const getUserById = async (req, res) => {
     const { role: userRole, id: userId } = req.user;
 
     // Check if user has permission to view this profile
-    if (userRole === "MANAGER") {
+    if (userRole === user_role.MANAGER) {
       // Manager can only view their own profile or their employees' profiles
       const user = await prisma.user.findFirst({
         where: {
@@ -190,6 +190,20 @@ const getUserById = async (req, res) => {
       }
     }
     // Admin can view any profile, no additional checks needed
+    if (userRole === user_role.USER) {
+      const user = await prisma.user.findUnique({
+        where: { id },
+        select: {
+          role: true,
+        },
+      });
+      if (user.role === user_role.USER) {
+        return res.status(403).json({
+          status: "error",
+          message: "You don't have permission to view this profile",
+        });
+      }
+    }
 
     const user = await prisma.user.findUnique({
       where: { id },

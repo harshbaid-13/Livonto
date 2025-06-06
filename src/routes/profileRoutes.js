@@ -24,7 +24,7 @@ router.get(
 router.get(
   "/:id",
   isAuthenticated,
-  requireRole([user_role.ADMIN, user_role.MANAGER]),
+  requireRole([user_role.ADMIN, user_role.MANAGER, user_role.USER]),
   profileController.getUserById
 );
 
