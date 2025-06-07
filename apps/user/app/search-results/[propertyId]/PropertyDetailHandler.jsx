@@ -519,9 +519,10 @@ export default function PropertyDetails() {
                   Location
                 </h2>
                 <div className="w-full h-[400px] rounded-lg overflow-hidden">
-                  {typeof property?.address === 'string' && property.address.trim() !== '' ? (
+                  {typeof property?.latitude === "number" &&
+                  typeof property?.longitude === "number" ? (
                     <iframe
-                      src={`https://www.google.com/maps?q=${encodeURIComponent(property.address)}&z=13&output=embed`}
+                      src={`https://www.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
                       width="100%"
                       height="100%"
                       style={{ border: 0 }}
@@ -529,10 +530,10 @@ export default function PropertyDetails() {
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                     ></iframe>
-                  ) : typeof property?.latitude === 'number' &&
-                  typeof property?.longitude === 'number' ? (
+                  ) : typeof property?.address === "string" &&
+                    property.address.trim() !== "" ? (
                     <iframe
-                      src={`https://www.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(property.address)}&z=13&output=embed`}
                       width="100%"
                       height="100%"
                       style={{ border: 0 }}
