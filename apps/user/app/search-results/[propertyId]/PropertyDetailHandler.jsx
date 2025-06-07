@@ -322,6 +322,8 @@ export default function PropertyDetails() {
                               src={media.url}
                               alt={media.title || "Property"}
                               fill
+                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+                              priority={index === 0}
                               className="object-cover rounded-xl"
                             />
                           )}
@@ -364,6 +366,7 @@ export default function PropertyDetails() {
                               }
                               alt={media.title || `Video ${index + 1}`}
                               fill
+                              sizes="72px"
                               className="object-cover"
                             />
                             <div
@@ -407,6 +410,7 @@ export default function PropertyDetails() {
                               src={media.url}
                               alt={media.title || `Property view ${index + 1}`}
                               fill
+                              sizes="72px"
                               className="object-cover"
                             />
                             <div
@@ -515,19 +519,33 @@ export default function PropertyDetails() {
                   Location
                 </h2>
                 <div className="w-full h-[400px] rounded-lg overflow-hidden">
-                  <iframe
-                    src={`https://www.google.com/maps?q=${property?.latitude},${property?.longitude}&z=15&output=embed`}
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
+                  {typeof property?.address === 'string' && property.address.trim() !== '' ? (
+                    <iframe
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(property.address)}&z=13&output=embed`}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    ></iframe>
+                  ) : typeof property?.latitude === 'number' &&
+                  typeof property?.longitude === 'number' ? (
+                    <iframe
+                      src={`https://www.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      allowFullScreen=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    ></iframe>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-200 rounded-lg">
+                      <p className="text-gray-500">Map not available</p>
+                    </div>
+                  )}
                 </div>
-              </div>
-              {/* Room Options Section */}
-              <div>
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   Room Options
                 </h2>
@@ -557,8 +575,8 @@ export default function PropertyDetails() {
                             <span className="font-medium">
                               {room.roomDimension || "-"}
                             </span>
-                          </div> */
-                          /* <div className="flex justify-between">
+                          </div> */}
+                          {/* <div className="flex justify-between">
                             <span className="text-gray-600">
                               Rooms Available
                             </span>

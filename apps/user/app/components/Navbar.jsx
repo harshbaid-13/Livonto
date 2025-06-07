@@ -101,7 +101,7 @@ function Navbar() {
       </div>
       </nav>
       
-      {pathname.startsWith("/search-results") && (<div className="h-fit py-2 bg-[#5F259F] flex items-center justify-center dark:bg-white text-white dark:text-[#5F259F] ">
+      <div className="h-fit py-2 bg-[#5F259F] flex items-center justify-center dark:bg-white text-white dark:text-[#5F259F] ">
             <div className="text-xs md:text-sm font-medium text-center flex flex-col md:flex-row items-center">
               <div className="flex items-center">
                 <span>For PG Booking Enquiry :{" "}</span>
@@ -138,7 +138,7 @@ function Navbar() {
                 </span>
               </div>
             </div>
-          </div>)}
+          </div>
     </div>
   );
 }

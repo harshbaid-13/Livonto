@@ -53,20 +53,24 @@ const RoomMediaCarousel = ({ property, room, Wrapper=React.Fragment }) => {
                                 src={media.url}
                                 controls
                                 className="aspect-video w-full h-full rounded"
+                                loading="lazy"
                             />
                         ) : (
                             <Image
                                 src={media.url}
                                 alt={room?.occupancyType || property.name}
                                 fill
+                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                priority={idx === 0}
                                 className="aspect-video rounded"
+                                loading={idx === 0 ? undefined : "lazy"}
                             />
                         )}
                     </div>
                     </Wrapper>
                 ))}
                 <div className="absolute bottom-2 left-2 bg-white/80 px-2 py-1 rounded text-sm">
-                    {roomMedia.length} {roomMedia.length > 1 ? 'Media' : 'Photo'}
+                    {roomMedia.length} {roomMedia.length > 1 ? 'Photos' : 'Photo'}
                 </div>
             </div>
         </div>

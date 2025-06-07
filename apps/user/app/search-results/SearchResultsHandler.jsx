@@ -220,6 +220,7 @@ export default function SearchResults() {
                 </button> */}
               </div>
               <div className="p-6">
+              <Link href={`/search-results/${property?.id}`}>
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                   {property.name}
                 </h3>
@@ -228,6 +229,7 @@ export default function SearchResults() {
                     ? property.description.slice(0, 100) + "..."
                     : "No Description Available"}
                 </p>
+                </Link>
                 <div className="flex gap-3 w-full">
                   <button
                     disabled

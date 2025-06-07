@@ -73,6 +73,8 @@ export default function KeenThumbnailSlider({ images }) {
                     src={image.url}
                     alt={image.title || "Property"}
                     fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 75vw, 60vw"
+                    priority={idx === 0}
                     className="object-cover rounded-xl"
                   />
                 )}
@@ -102,6 +104,7 @@ export default function KeenThumbnailSlider({ images }) {
                         }
                         alt={media.title || `Video ${idx + 1}`}
                         fill
+                        sizes="(max-width: 768px) 50vw, 25vw"
                         className="object-cover"
                       />
                     </>
@@ -111,6 +114,7 @@ export default function KeenThumbnailSlider({ images }) {
                         src={media.url}
                         alt={media.title || `Property view ${idx + 1}`}
                         fill
+                        sizes="(max-width: 768px) 50vw, 25vw"
                         className="object-cover"
                       />
                     </>
