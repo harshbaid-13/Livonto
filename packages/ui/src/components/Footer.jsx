@@ -16,13 +16,15 @@ function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-x-16 gap-y-4">
           {/* About Section */}
-          <img src="/logo_white.png"  className="w-60 md:w-auto" alt="" />
+          <div>
+            <img src="/logo_white.png"  className="w-60 md:w-auto" alt="" />
+          </div>
           <div>
             <h3 className="text-white text-lg font-bold mb-4 border-b-2 border-white inline-block">
               About Livonto
             </h3>
             <div>
-              <p className="text-sm font-normal leading-relaxed mb-8">
+              <p className="text-sm font-normal leading-relaxed mb-6">
                 <Link
                   className="underline text-white"
                   href="https://www.linkedin.com/in/ayushman-agarwal-1ab93b294/"
@@ -40,9 +42,26 @@ function Footer() {
                 identified a gap in the PG rental market and launched Livonto- a
                 trusted platform simplifying the search for quality
                 accommodations. <Link href='/about' className="text-white underline"> read more...</Link>
-
               </p>
-
+              <div className="text-gray-300 dark:text-gray-100 mt-2 flex items-start space-x-2 pb-2">
+                <span>
+                  <a
+                    href="/terms-and-conditions.docx"
+                    download
+                    className="hover:underline hover:text-white"
+                  >
+                    Terms & Conditions
+                  </a>
+                  {" | "}
+                  <a
+                    href="/cancellation-policy.docx"
+                    download
+                    className="hover:underline hover:text-white"
+                  >
+                    Cancellation Policy
+                  </a>
+                </span>
+              </div>
 
             </div>
 
@@ -116,12 +135,12 @@ function Footer() {
               Contact Us
             </h3>
             <ul className="space-y-2">
-              <li className="text-gray-300 dark:text-gray-400 text-sm flex items-center space-x-2">
+              <li className="text-gray-300 dark:text-gray-100 text-sm flex items-center space-x-2">
                 
                 <span className="underline cursor-pointer hover:text-white text-base"><Link href="mailto:info@livonto.com">info@livonto.com</Link></span>
               </li>
 
-              <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2 hover:text-white text-base">
+              <li className="text-gray-300 dark:text-gray-100 mt-6 flex items-start space-x-2 hover:text-white text-base">
                 
                 <span>
                   Shree Manjari Building, <br />
@@ -129,7 +148,7 @@ function Footer() {
                   Kolkata - 700016
                 </span>
               </li>
-              <li className="text-gray-300 dark:text-gray-400 mt-6 flex items-start space-x-2 pb-4">
+              <li className="text-gray-300 dark:text-gray-100 mt-6 flex items-start space-x-2 pb-4">
                 
 
                 <span>
@@ -142,7 +161,7 @@ function Footer() {
 
                 <a
                   href="https://www.facebook.com/share/1YFDo5HB7A/?mibextid=wwXIfr" target="_blank"
-                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-purple-400 transition-colors duration-300"
+                  className="flex items-center gap-2 text-gray-300 dark:text-gray-100 hover:text-white hover:underline transition-colors duration-300"
                 >
                   <svg
                     className="w-5 h-5 text-white"
@@ -154,7 +173,7 @@ function Footer() {
                 </a>
                 <a
                   href="https://www.linkedin.com/company/livonto/" target="_blank"
-                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-purple-400 transition-colors duration-300"
+                  className="flex items-center gap-2 text-gray-300 dark:text-gray-100 hover:text-white hover:underline transition-colors duration-300"
                 >
                   <svg
                     className="w-5 h-5 text-white"
@@ -166,7 +185,7 @@ function Footer() {
                 </a>
                 <a
                   href="https://www.instagram.com/_livonto_" target="_blank"
-                  className="flex items-center gap-2 text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-purple-400 transition-colors duration-300"
+                  className="flex items-center gap-2 text-gray-300 dark:text-gray-100 hover:text-white hover:underline transition-colors duration-300"
                 >
                   <svg
                     className="w-5 h-5 text-white"
@@ -183,7 +202,7 @@ function Footer() {
 
         {/* Bottom Section */}
         <div className="border-t border-white dark:border-gray-800  mt-8 py-4 text-center">
-          <p className="text-gray-300 dark:text-gray-400 text-sm">
+          <p className="text-gray-300 dark:text-gray-100 text-sm">
             © {new Date().getFullYear()} Livonto. All rights reserved.
           </p>
         </div>

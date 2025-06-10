@@ -30,14 +30,14 @@ const RoomMediaCarousel = ({ property, room, Wrapper=React.Fragment }) => {
             {/* Arrow Buttons */}
             <button
                 onClick={(e) => {e.stopPropagation(); instanceRef.current?.prev() }}
-                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white p-2 rounded-full shadow hover:bg-white"
                 aria-label="Previous"
             >
                 <ChevronLeft className="h-5 w-5" />
             </button>
             <button
                 onClick={(e) => {e.stopPropagation(); instanceRef.current?.next() }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white p-2 rounded-full shadow hover:bg-white"
                 aria-label="Next"
             >
                 <ChevronRight className="h-5 w-5" />
@@ -69,7 +69,7 @@ const RoomMediaCarousel = ({ property, room, Wrapper=React.Fragment }) => {
                     </div>
                     </Wrapper>
                 ))}
-                <div className="absolute bottom-2 left-2 bg-white/80 px-2 py-1 rounded text-sm">
+                <div className="absolute bottom-2 left-2 bg-[#612CA2] dark:bg-[#3E2C5F] text-white px-2 py-1 rounded text-sm">
                     {roomMedia.length} {roomMedia.length > 1 ? 'Photos' : 'Photo'}
                 </div>
             </div>

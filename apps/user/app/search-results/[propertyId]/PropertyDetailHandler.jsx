@@ -21,6 +21,8 @@ import { Loader } from "ui";
 import { useAuthStore } from "auth/store/authStore";
 import RoomMediaCarousel from "../MediaCarousel";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import LocationMap from "@/components/LocationMap";
 export default function PropertyDetails() {
   const { propertyId } = useParams();
   const router = useRouter();
@@ -284,7 +286,7 @@ export default function PropertyDetails() {
                         e.stopPropagation();
                         instanceRef.current?.prev();
                       }}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white p-2 rounded-full shadow hover:bg-white"
                       aria-label="Previous"
                     >
                       <ChevronLeft className="h-5 w-5" />
@@ -294,7 +296,7 @@ export default function PropertyDetails() {
                         e.stopPropagation();
                         instanceRef.current?.next();
                       }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white/70 p-2 rounded-full shadow hover:bg-white"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 z-10 dark:text-black bg-white p-2 rounded-full shadow hover:bg-white"
                       aria-label="Next"
                     >
                       <ChevronRight className="h-5 w-5" />
@@ -518,7 +520,25 @@ export default function PropertyDetails() {
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   Location
                 </h2>
-                <div className="w-full h-[400px] rounded-lg overflow-hidden">
+                <LocationMap
+                  latitude={property?.latitude}
+                  longitude={property?.longitude}
+                  googleMapLocation={property?.googleMapLocation}
+                  address={property?.address}
+                />
+                {/* <div className="w-full h-[400px] rounded-lg overflow-hidden mb-6">
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-50">
+                    {property?.googleMapLocation && (
+                      <Link
+                        href={property.googleMapLocation}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pointer-events-auto inline-block bg-white/90 dark:bg-[#1a1325]/90 px-6 py-2 rounded-full shadow-lg text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-[#2a1a3a] transition-all"
+                      >
+                        View on Map
+                      </Link>
+                    )}
+                  </div>
                   {typeof property?.latitude === "number" &&
                   typeof property?.longitude === "number" ? (
                     <iframe
@@ -529,6 +549,7 @@ export default function PropertyDetails() {
                       allowFullScreen=""
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
+                      className="blur-sm"
                     ></iframe>
                   ) : typeof property?.address === "string" &&
                     property.address.trim() !== "" ? (
@@ -546,7 +567,7 @@ export default function PropertyDetails() {
                       <p className="text-gray-500">Map not available</p>
                     </div>
                   )}
-                </div>
+                </div> */}
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
                   Room Options
                 </h2>
@@ -554,7 +575,7 @@ export default function PropertyDetails() {
                   {property?.rooms?.map((room, index) => (
                     <div
                       key={index}
-                      className="border dark:bg-[rgba(255,255,255,0.18)] dark:text-white rounded-lg overflow-hidden"
+                      className="border dark:border-[#3E2C5F] dark:bg-[#3E2C5F] dark:text-white rounded-lg overflow-hidden"
                     >
                       <div className="relative h-48 w-full">
                         <RoomMediaCarousel property={property} room={room} />
@@ -614,7 +635,7 @@ export default function PropertyDetails() {
                                 return matchingAmenity ? (
                                   <span
                                     key={i}
-                                    className="flex items-center text-sm text-gray-600 dark:text-white"
+                                    className="flex items-center text-sm text-gray-600 dark:bg-white dark:text-[#3E2C5F] dark:px-2 dark:py-0.5 dark:rounded-md"
                                   >
                                     <img
                                       src={`/${matchingAmenity.svgIcon}`}

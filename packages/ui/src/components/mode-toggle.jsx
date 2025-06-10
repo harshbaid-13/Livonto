@@ -1,8 +1,12 @@
+"use client"
+import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { Button } from "ui";
 function ModeToggle() {
   const { theme, setTheme } = useTheme();
+  useEffect(() => {
+      setTheme("light");
+  }, []);
   return (
     <button
       className="flex items-center justify-center border-input bg-white cursor-pointer rounded-lg h-10 w-10 dark:border-0 border-2 border-[#7847ae]"

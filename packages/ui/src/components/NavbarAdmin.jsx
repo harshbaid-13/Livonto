@@ -29,9 +29,9 @@ function NavbarAdmin({ headline }) {
             </Link>
           </div>
           <div className="flex items-center gap-8">
-            {/* <div className="flex items-center">
+            <div className="flex items-center">
               <ModeToggle />
-            </div> */}
+            </div>
             {token && (
               <>
                 {(role === user_role.ADMIN ||
