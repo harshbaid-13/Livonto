@@ -1,5 +1,6 @@
 export { Button } from "./src/button.jsx";
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './src/accordion.jsx';
+export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from './src/dropdown-menu.jsx';
 export { Checkbox } from './src/checkbox.jsx';
 export { user_role, property_availability, preferred_tenants, food_availability, property_status, occupancy_type, booking_status, visit_status, property_image_type} from "./lib/enums";
 export { truncateString } from "./lib/utils";
