@@ -56,13 +56,13 @@ function Navbar() {
             <Link href="/">
               {mounted && theme === "dark" ? (
                 <img
-                  src="/logo_white.png"
+                  src="/logo-white-removebg.png"
                   alt="Logo"
                   className="w-36 translate-y-1"
                 />
               ) : (
                 <img
-                  src="/logo.png"
+                  src="/logo-removebg.png"
                   alt="Logo"
                   className="w-36 translate-y-1"
                 />

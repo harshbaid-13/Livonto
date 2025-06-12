@@ -17,7 +17,7 @@ function Footer() {
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-x-16 gap-y-4">
           {/* About Section */}
           <div>
-            <img src="/logo_white.png"  className="w-60 md:w-auto" alt="" />
+            <img src="/logo-white-removebg.png"  className="w-60 md:w-auto" alt="" />
           </div>
           <div>
             <h3 className="text-white text-lg font-bold mb-4 border-b-2 border-white inline-block">
@@ -201,7 +201,7 @@ function Footer() {
         </div>
 
         {/* Bottom Section */}
-        <div className="border-t border-white dark:border-gray-800  mt-8 py-4 text-center">
+        <div className="border-t border-white mt-8 py-4 text-center">
           <p className="text-gray-300 dark:text-gray-100 text-sm">
             © {new Date().getFullYear()} Livonto. All rights reserved.
           </p>
