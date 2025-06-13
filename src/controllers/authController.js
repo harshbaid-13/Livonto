@@ -148,7 +148,10 @@ const createAdminAccount = async (req, res) => {
     // Check if username already exists
     const existingUser = await prisma.user.findFirst({
       where: {
-        OR: [{ username }, { email: email ? email : undefined }],
+        OR: [
+          { username },
+          { AND: [{ email: email ? email : undefined }, { role }] }
+        ],
       },
     });
 
