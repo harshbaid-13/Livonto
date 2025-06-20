@@ -7,9 +7,10 @@ const BottomSection = () => {
   return (
     <div className="bg-[#5F259F] w-full border-t border-purple-700/50 dark:border-gray-800 mt-8 py-4 text-center">
       <div className="flex justify-center items-center md:gap-2 md:flex-row flex-col">
-        <p className="text-gray-300 dark:text-gray-400 text-sm">
-          © {new Date().getFullYear()} Livonto PG solution Private limited.
+        <p className="text-gray-300 dark:text-gray-400 text-sm uppercase">
+          © {new Date().getFullYear()} Livonto PG solutions Private limited
         </p>
+        <p className="hidden md:block text-gray-300 dark:text-gray-400">|</p>
         <p className="text-gray-300 dark:text-gray-400 text-sm">
           All rights reserved.
         </p>
