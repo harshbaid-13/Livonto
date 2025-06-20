@@ -3,14 +3,26 @@
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
 
+const BottomSection = () => {
+  return (
+    <div className="bg-[#5F259F] w-full border-t border-purple-700/50 dark:border-gray-800 mt-8 py-4 text-center">
+      <div className="flex justify-center items-center md:gap-2 md:flex-row flex-col">
+        <p className="text-gray-300 dark:text-gray-400 text-sm">
+          © {new Date().getFullYear()} Livonto PG solution Private limited.
+        </p>
+        <p className="text-gray-300 dark:text-gray-400 text-sm">
+          All rights reserved.
+        </p>
+      </div>
+    </div>
+  );
+
+};
+
 function Footer() {
   const pathname = usePathname();
 
-  if (pathname === '/about') return <div className="bg-[#5F259F] w-screen border-t border-purple-700/50 dark:border-gray-800 mt-8 py-4 text-center">
-    <p className="text-gray-300 dark:text-gray-400 text-sm">
-      © {new Date().getFullYear()} Livonto. All rights reserved.
-    </p>
-  </div>;
+  if (pathname === '/about' || pathname === '/cancellation-policy') return <BottomSection />;
   return (
     <footer className="bg-[#5F259F] dark:bg-[#3e2c5f] dark:from-gray-900 dark:to-black text-gray-200 pt-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,21 +57,21 @@ function Footer() {
               </p>
               <div className="text-gray-300 dark:text-gray-100 mt-2 flex items-start space-x-2 pb-2">
                 <span>
-                  <a
-                    href="/terms-and-conditions.docx"
-                    download
+                  <Link
+                    href="/terms-and-conditions"
+                    target="_blank"
                     className="hover:underline hover:text-white"
                   >
                     Terms & Conditions
-                  </a>
+                  </Link>
                   {" | "}
-                  <a
-                    href="/cancellation-policy.docx"
-                    download
+                  <Link
+                    href="/cancellation-policy"
+                    target="_blank"
                     className="hover:underline hover:text-white"
                   >
                     Cancellation Policy
-                  </a>
+                  </Link>
                 </span>
               </div>
 
@@ -201,11 +213,7 @@ function Footer() {
         </div>
 
         {/* Bottom Section */}
-        <div className="border-t border-white mt-8 py-4 text-center">
-          <p className="text-gray-300 dark:text-gray-100 text-sm">
-            © {new Date().getFullYear()} Livonto. All rights reserved.
-          </p>
-        </div>
+        <BottomSection />
       </div>
     </footer>
   );
