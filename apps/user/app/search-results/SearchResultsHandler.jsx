@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { useKeenSlider } from "keen-slider/react";
 import RoomMediaCarousel from "./MediaCarousel";
+import { useAuthStore } from "auth/store/authStore";
 
 export default function SearchResults() {
   const searchParams = useSearchParams();
@@ -32,6 +33,8 @@ export default function SearchResults() {
   const indexOfFirstCard = indexOfLastCard - cardsPerPage;
   // const currentCards = properties.slice(indexOfFirstCard, indexOfLastCard);
   const router = useRouter();
+  const { user } = useAuthStore();
+  const isComplete = user?.isComplete;
 
   const paginate = (pageNumber) => {
     const params = new URLSearchParams(window.location.search);
@@ -144,6 +147,22 @@ export default function SearchResults() {
     window.location.href = `/search-results?${query}`;
   };
 
+  const handleBookNow = (propertyId) => {
+    if (!user) {
+      // Not signed in, redirect to sign in
+      const callbackUrl = window.location.pathname + window.location.search;
+      window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+      return;
+    }
+    if (!isComplete) {
+      // Profile incomplete, redirect to profile
+      window.location.href = "/my-profile";
+      return;
+    }
+    // All good, go to booking page
+    router.push(`/booking/${propertyId}`);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 flex items-center justify-center">
@@ -232,17 +251,11 @@ export default function SearchResults() {
                 </Link>
                 <div className="flex gap-3 w-full">
                   <button
-                    disabled
-                    className="flex-1 text-center px-6 py-2 bg-gray-400 dark:bg-gray-900 text-white rounded-md cursor-not-allowed opacity-50"
-                  >
-                    Book Now
-                  </button>
-                  {/* <Link
-                    href={`/search-results/${property?.id}`}
+                    onClick={() => handleBookNow(property?.id)}
                     className="flex-1 text-center px-6 py-2 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors"
                   >
                     Book Now
-                  </Link> */}
+                  </button>
                   <button
                     onClick={() => handleBookVisit(property?.id)}
                     className="flex-1 px-6 py-2 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors"

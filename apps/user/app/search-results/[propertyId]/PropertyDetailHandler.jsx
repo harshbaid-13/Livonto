@@ -55,7 +55,8 @@ export default function PropertyDetails() {
       5: 0,
     },
   });
-  const user = useAuthStore.getState().user?.profile;
+  const { user } = useAuthStore();
+  const isComplete = user?.isComplete;
 
   // Add new state variables
   const [amenitiesList, setAmenitiesList] = useState([]);
@@ -67,7 +68,7 @@ export default function PropertyDetails() {
       setLoading(true);
       try {
         const { data, error } = await apiService({
-          url: `/property/detail/${propertyId}`,
+          url: `/property/detail/user/${propertyId}`,
           method: "GET",
         });
         if (error?.message === "Property not found") {
@@ -162,6 +163,22 @@ export default function PropertyDetails() {
 
     fetchAmenitiesAndRules();
   }, []);
+
+  const handleBookNow = () => {
+    if (!user) {
+      // Not signed in, redirect to sign in
+      const callbackUrl = window.location.pathname + window.location.search;
+      window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/auth/google?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+      return;
+    }
+    if (!isComplete) {
+      // Profile incomplete, redirect to profile
+      window.location.href = "/my-profile";
+      return;
+    }
+    // All good, go to booking page
+    router.push(`/booking/${propertyId}`);
+  };
 
   const handleBookVisit = () => {
     setIsModalOpen(true);
@@ -263,12 +280,20 @@ export default function PropertyDetails() {
                 {property?.description}
               </p>
             </div>
-            <button
-              onClick={handleBookVisit}
-              className="px-6 py-2 w-full md:w-48 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors"
-            >
-              Book a Visit
-            </button>
+            <div className="flex gap-4">
+              <button
+                onClick={handleBookNow}
+                className="px-6 py-2 w-full md:w-48 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors"
+              >
+                Book Now
+              </button>
+              <button
+                onClick={handleBookVisit}
+                className="px-6 py-2 w-full md:w-48 bg-[#5F259F] text-white rounded-md hover:bg-[#4a1d7a] transition-colors"
+              >
+                Book a Visit
+              </button>
+            </div>
           </div>
 
           {/* Image Gallery */}
