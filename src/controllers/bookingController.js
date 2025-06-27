@@ -1,9 +1,18 @@
 import {
   PrismaClient,
   booking_status,
+  payment_status,
   user_role,
   visit_status,
 } from "@prisma/client";
+import Razorpay from "razorpay";
+import crypto from "crypto";
+
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
+
 const prisma = new PrismaClient();
 
 /**
@@ -11,146 +20,203 @@ const prisma = new PrismaClient();
  * @route POST /bookings
  * @access Private
  */
+// const createBooking = async (req, res) => {
+//   try {
+//     const { rooms, couponCode } = req.body;
+//     const { role, id: userId } = req.user;
+
+//     // Validate and check room availability
+//     const roomAvailability = await Promise.all(
+//       rooms.map(async (room) => {
+//         const dbRoom = await prisma.room.findUnique({
+//           where: { id: room.roomId },
+//         });
+
+//         if (!dbRoom) {
+//           console.log(`Room ${room.roomId} not found`);
+//           throw new Error(`Room ${room.roomId} not found`);
+//         }
+
+//         if (dbRoom.numberOfAvailableRooms < room.quantity) {
+//           console.log(`Not enough rooms available for ${dbRoom.id}`);
+//           throw new Error(
+//             `Not enough rooms available for ${dbRoom.occupancyType} Occupancy (No. of beds: ${dbRoom.numberOfBeds})`
+//           );
+//         }
+
+//         return {
+//           ...room,
+//           currentAvailability: dbRoom.numberOfAvailableRooms,
+//           rent: dbRoom.rent,
+//         };
+//       })
+//     );
+
+//     // Calculate total payment amount
+//     const paymentAmount = roomAvailability.reduce(
+//       (total, room) => total + Number(room.rent) * room.quantity,
+//       0
+//     );
+
+//     // Check if coupon code is valid
+//     const coupon = await validateCouponCodeInternal(couponCode, userId);
+//     if (coupon.status === "error") {
+//       return res.status(400).json({
+//         status: "error",
+//         message: coupon.message,
+//       });
+//     }
+//     let paidAmount = paymentAmount;
+//     if (coupon.status === "success") {
+//       paidAmount = paymentAmount - coupon.data.discount;
+//     }
+
+//     // Create booking with transaction
+//     const booking = await prisma.$transaction(async (prisma) => {
+//       // Create booking
+//       const newBooking = await prisma.booking.create({
+//         data: {
+//           paymentAmount,
+//           discountAmount:
+//             coupon.status === "success"
+//               ? coupon.data.discount
+//               : 0,
+//           paidAmount,
+//           status: booking_status.PENDING_CONFIRMATION,
+//           validity: null,
+//           property: {
+//             connect: {
+//               id: rooms[0].propertyId,
+//             },
+//           },
+//           user: {
+//             connect: {
+//               id: userId,
+//             },
+//           },
+//           bookingRooms: {
+//             create: rooms.map((room) => ({
+//               roomId: room.roomId,
+//               quantity: room.quantity,
+//             })),
+//           },
+//         },
+//         include: {
+//           bookingRooms: {
+//             include: {
+//               room: true,
+//             },
+//           },
+//           property: true,
+//           user: {
+//             select: {
+//               id: true,
+//               name: true,
+//               email: true,
+//               phone: true,
+//             },
+//           },
+//         },
+//       });
+
+//       // Incerase number of referrals of the user
+//       if (coupon.data) {
+//         await prisma.user.update({
+//           where: { id: coupon.data.id },
+//           data: {
+//             referrals: {
+//               increment: 1,
+//             },
+//           },
+//         });
+//       }
+//       // Update room availability
+//       await Promise.all(
+//         rooms.map((room) =>
+//           prisma.room.update({
+//             where: { id: room.roomId },
+//             data: {
+//               numberOfAvailableRooms: {
+//                 decrement: room.quantity,
+//               },
+//             },
+//           })
+//         )
+//       );
+
+//       return newBooking;
+//     });
+
+//     console.log("Booking created successfully");
+//     return res.status(201).json({
+//       status: "success",
+//       message: "Booking created successfully",
+//       data: booking,
+//     });
+//   } catch (error) {
+//     console.error("Error in createBooking:", error);
+//     return res.status(500).json({
+//       status: "error",
+//       message: error.message || "Error creating booking",
+//     });
+//   }
+// };
+
 const createBooking = async (req, res) => {
   try {
-    const { visitId, rooms, couponCode } = req.body;
-    const { role, id: userId } = req.user;
+    console.log("hello");
+    
+    const { rooms, couponCode } = req.body;
+    const { id: userId } = req.user;
 
-    // Validate visit
-    const visit = await prisma.visit.findFirst({
-      where: {
-        id: visitId,
-        ...(role !== user_role.ADMIN && {
-          // OR: [
-          //   { userId: userId },
-          //   ...(role === user_role.MANAGER ? [{ managerId: userId }] : []),
-          //   ...(role === user_role.EMPLOYEE ? [{ employeeId: userId }] : []),
-          // ],
-          userId: userId,
-        }),
-      },
-      include: {
-        property: true,
-        booking: true,
-        user: true,
-        employee: true,
-        manager: true,
-      },
-    });
-
-    // Visit validations
-    if (!visit) {
-      console.log("Visit not found");
-      return res.status(404).json({
-        status: "error",
-        message: "Visit not found",
-      });
-    }
-
-    if (visit.status !== visit_status.COMPLETED) {
-      console.log("Visit not completed");
-      return res.status(400).json({
-        status: "error",
-        message: "Cannot book without completing visit",
-      });
-    }
-
-    if (visit.booking) {
-      console.log("Booking already exists for this visit");
-      return res.status(400).json({
-        status: "error",
-        message: "Booking already exists for this visit",
-      });
-    }
-
-    // Check if visit is within 7 days
-    const visitCompletionDate = new Date(visit.updatedAt);
-    const daysSinceVisit =
-      (new Date() - visitCompletionDate) / (1000 * 60 * 60 * 24);
-
-    if (daysSinceVisit > 7) {
-      console.log("Visit has expired");
-      return res.status(400).json({
-        status: "error",
-        message:
-          "Visit has expired. Booking must be done within 7 days of visit",
-      });
-    }
-
-    // Validate and check room availability
+    // Validate room availability and calculate payment
     const roomAvailability = await Promise.all(
       rooms.map(async (room) => {
-        const dbRoom = await prisma.room.findUnique({
-          where: { id: room.roomId },
-        });
-
-        if (!dbRoom) {
-          console.log(`Room ${room.roomId} not found`);
-          throw new Error(`Room ${room.roomId} not found`);
-        }
-
+        const dbRoom = await prisma.room.findUnique({ where: { id: room.roomId } });
+        if (!dbRoom) throw new Error(`Room ${room.roomId} not found`);
         if (dbRoom.numberOfAvailableRooms < room.quantity) {
-          console.log(`Not enough rooms available for ${dbRoom.id}`);
-          throw new Error(
-            `Not enough rooms available for ${dbRoom.occupancyType} Occupancy (No. of beds: ${dbRoom.numberOfBeds})`
-          );
+          throw new Error(`Not enough rooms available for ${dbRoom.name}`);
         }
-
-        return {
-          ...room,
-          currentAvailability: dbRoom.numberOfAvailableRooms,
-          rent: dbRoom.rent,
-        };
+        return { ...room, rent: dbRoom.rent, propertyId: dbRoom.propertyId };
       })
     );
 
-    // Calculate total payment amount
     const paymentAmount = roomAvailability.reduce(
       (total, room) => total + Number(room.rent) * room.quantity,
       0
     );
 
-    // Check if coupon code is valid
+    // Validate coupon
     const coupon = await validateCouponCodeInternal(couponCode, userId);
+    console.log(coupon);
+    
     if (coupon.status === "error") {
-      return res.status(400).json({
-        status: "error",
-        message: coupon.message,
-      });
+      return res.status(400).json({ status: "error", message: coupon.message });
     }
-    let paidAmount = paymentAmount;
-    if (coupon.status === "success") {
-      paidAmount = paymentAmount - Number(process.env.COUPON_DISCOUNT);
-    }
+    const discountAmount = coupon.status === "success" ? coupon.data.discount : 0;
+    const paidAmount = paymentAmount - discountAmount;
+    console.log(paidAmount);
+    // Create Razorpay Order
+    const razorpayOrder = await razorpay.orders.create({
+      amount: Math.round(paidAmount * 100), // Razorpay uses paise
+      currency: "INR",
+      receipt: `livonto_booking_${Date.now()}`,
+      payment_capture: 1,
+    });
 
-    // Create booking with transaction
+    // Create booking (status = PENDING_CONFIRMATION)
     const booking = await prisma.$transaction(async (prisma) => {
-      // Create booking
       const newBooking = await prisma.booking.create({
         data: {
           paymentAmount,
-          discountAmount:
-            coupon.status === "success"
-              ? Number(process.env.COUPON_DISCOUNT)
-              : 0,
+          discountAmount,
           paidAmount,
-          status: booking_status.PENDING_CONFIRMATION,
+          status: "PENDING_CONFIRMATION",
+          razorpayOrderId: razorpayOrder.id,
+          paymentStatus: "CREATED",
           validity: null,
-          visit: {
-            connect: {
-              id: visit.id,
-            },
-          },
-          property: {
-            connect: {
-              id: visit.propertyId,
-            },
-          },
-          user: {
-            connect: {
-              id: userId,
-            },
-          },
+          property: { connect: { id: roomAvailability[0].propertyId } },
+          user: { connect: { id: userId } },
           bookingRooms: {
             create: rooms.map((room) => ({
               roomId: room.roomId,
@@ -159,44 +225,21 @@ const createBooking = async (req, res) => {
           },
         },
         include: {
-          visit: true,
-          bookingRooms: {
-            include: {
-              room: true,
-            },
-          },
+          bookingRooms: { include: { room: true } },
           property: true,
-          user: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              phone: true,
-            },
-          },
+          user: { select: { id: true, name: true, email: true, phone: true } },
         },
       });
 
-      //Update visit status to BOOKED
-      await prisma.visit.update({
-        where: { id: visit.id },
-        data: {
-          status: visit_status.BOOKED,
-        },
-      });
-
-      // Incerase number of referrals of the user
+      // Referral count increment
       if (coupon.data) {
         await prisma.user.update({
           where: { id: coupon.data.id },
-          data: {
-            referrals: {
-              increment: 1,
-            },
-          },
+          data: { referrals: { increment: 1 } },
         });
       }
-      // Update room availability
+
+      // Decrement room availability
       await Promise.all(
         rooms.map((room) =>
           prisma.room.update({
@@ -213,17 +256,111 @@ const createBooking = async (req, res) => {
       return newBooking;
     });
 
-    console.log("Booking created successfully");
+    // Return booking + Razorpay order to frontend
     return res.status(201).json({
       status: "success",
-      message: "Booking created successfully",
-      data: booking,
+      message: "Booking created, proceed to payment",
+      data: {
+        booking,
+        razorpayOrder,
+      },
     });
   } catch (error) {
     console.error("Error in createBooking:", error);
     return res.status(500).json({
       status: "error",
       message: error.message || "Error creating booking",
+    });
+  }
+};
+
+const verifyPayment = async (req, res) => {
+  try {
+    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ status: "error", message: "Missing payment details" });
+    }
+
+    // Verify signature
+    const body = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(body)
+      .digest("hex");
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({ status: "error", message: "Invalid signature" });
+    }
+
+    // Update booking with payment success
+    const booking = await prisma.booking.update({
+      where: { razorpayOrderId: razorpay_order_id },
+      data: {
+        razorpayPaymentId: razorpay_payment_id,
+        razorpaySignature: razorpay_signature,
+        paymentStatus: payment_status.SUCCESS,
+        status: booking_status.CONFIRMED,
+        paidAt: new Date(),
+      },
+    });
+
+    return res.status(200).json({
+      status: "success",
+      message: "Payment verified and booking confirmed",
+      data: booking,
+    });
+  } catch (error) {
+    console.error("Error in verifyPayment:", error);
+    return res.status(500).json({
+      status: "error",
+      message: error.message || "Payment verification failed",
+    });
+  }
+};
+
+const handleRazorpayWebhook = async (req, res) => {
+  try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const receivedSignature = req.headers["x-razorpay-signature"];
+    const expectedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(req.body)
+      .digest("hex");
+
+    if (receivedSignature !== expectedSignature) {
+      return res.status(400).json({ status: "error", message: "Invalid webhook signature" });
+    }
+
+    const payload = JSON.parse(Buffer.from(req.body).toString());
+    if (payload.event === "payment.captured") {
+      const payment = payload.payload.payment.entity;
+
+      const booking = await prisma.booking.findFirst({
+        where: { razorpayOrderId: payment.order_id },
+      });
+
+      if (booking && booking.paymentStatus !== payment_status.SUCCESS) {
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: {
+            razorpayPaymentId: payment.id,
+            paymentStatus: payment_status.SUCCESS,
+            paidAt: new Date(payment.created_at * 1000),
+            status: booking_status.CONFIRMED,
+          },
+        });
+
+        console.log(`Booking ${booking.id} marked as CONFIRMED via webhook`);
+      }
+    }
+
+    return res.status(200).json({ status: "ok" });
+  } catch (error) {
+    console.error("Error in Razorpay webhook:", error);
+    return res.status(500).json({
+      status: "error",
+      message: error.message || "Webhook error",
     });
   }
 };
@@ -329,7 +466,7 @@ const getABooking = async (req, res) => {
 // Separate validation logic from route handler
 const validateCouponCodeInternal = async (couponCode, userId) => {
   if (!couponCode) {
-    return { status: "success", message: "No coupon code provided" };
+    return { status: "pass", message: "No coupon code provided" };
   }
 
   const user = await prisma.user.findFirst({
@@ -362,7 +499,11 @@ const validateCouponCode = async (req, res) => {
   const { id: userId } = req.user;
 
   const result = await validateCouponCodeInternal(couponCode, userId);
-  return res.status(result.status === "success" ? 200 : 400).json(result);
+  return res.status(result.status === "success" ? 200 : 400).json({
+    status: result.status,
+    message: result.message,
+    data: result.data?.discount || null,
+  });
 };
 
 /**
@@ -590,5 +731,7 @@ export default {
   getABookingForScanner,
   activateBooking,
   voucherValidity,
+  verifyPayment,
+  handleRazorpayWebhook,
   // checkAndExpireBookings,
 };

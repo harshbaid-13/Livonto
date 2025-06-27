@@ -72,6 +72,13 @@ enum property_image_type {
   VIDEO
 }
 
+enum payment_status {
+  CREATED
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
 model User {
   id             String   @id @default(uuid())
   name           String?
@@ -208,25 +215,32 @@ model Visit {
   user           User         @relation("VisitUser", fields: [userId], references: [id])
   manager        User?        @relation("VisitManager", fields: [managerId], references: [id])
   employee       User?        @relation("VisitEmployee", fields: [employeeId], references: [id])
-  booking        Booking?     @relation("VisitBooking")
 }
 
 model Booking {
   id                String       @id @default(uuid())
-  visitId           String       @unique
   propertyId        String
   userId            String
+
+  // Razorpay Integration Fields
+  razorpayOrderId   String?      @unique // Order created during booking
+  razorpayPaymentId String?      // Filled after payment is done
+  razorpaySignature String?      // Used for verification
+  paymentStatus     payment_status @default(CREATED)
+  paidAt            DateTime?    // Timestamp when Razorpay payment succeeded
+  currency          String?      @default("INR")
+
+  // Financials
   paymentAmount     Decimal      @db.Decimal
   discountAmount    Decimal      @db.Decimal
-  paidAmount       Decimal      @db.Decimal
+  paidAmount        Decimal      @db.Decimal
   paymentTimestamp  DateTime     @default(now())
   validity          DateTime?
   status            booking_status
 
-  visit    Visit    @relation("VisitBooking", fields: [visitId], references: [id])
+  // Relations
   property Property @relation(fields: [propertyId], references: [id])
   user     User     @relation(fields: [userId], references: [id])
-  
   bookingRooms   BookingRoom[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

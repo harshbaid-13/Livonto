@@ -15,6 +15,8 @@ router.post(
 router.get("/all", propertyController.getAllProperties);
 
 router.get("/detail/:id", propertyController.getPropertyById);
+router.get("/detail/user/:id", propertyController.getPropertyByIdUser);
+router.get("/detail/booking/:id", propertyController.getPropertyByIdBooking);
 
 router.put(
   "/update/:id",

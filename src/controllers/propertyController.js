@@ -366,7 +366,7 @@ const getAllProperties = async (req, res) => {
 };
 
 /**
- * @desc Get property by ID with all details
+ * @desc Get property by ID with all details for admin
  * @route GET /api/properties/:id
  * @access Public
  */
@@ -424,7 +424,99 @@ const getPropertyById = async (req, res) => {
     });
   }
 };
+/**
+ * @desc Get property by ID with relevant details for user
+ * @route GET /api/properties/:id
+ * @access Public
+ */
+const getPropertyByIdUser = async (req, res) => {
+  try {
+    const { id } = req.params;
 
+    const property = await prisma.property.findUnique({
+      where: { id },
+      include: {
+        rooms: true,
+        images: {
+          orderBy: {
+            order: "asc",
+          },
+        },
+        manager: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    if (!property) {
+      return res.status(404).json({
+        status: "error",
+        message: "Property not found",
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Property fetched successfully",
+      data: property,
+    });
+  } catch (error) {
+    console.error("Error in getPropertyById:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error fetching property",
+    });
+  }
+};
+/**
+ * @desc Get property by ID with limited details for booking
+ * @route GET /api/properties/:id
+ * @access Public
+ */
+const getPropertyByIdBooking = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const property = await prisma.property.findUnique({
+      where: { id },
+      include: {
+        rooms: true,
+        manager: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    if (!property) {
+      return res.status(404).json({
+        status: "error",
+        message: "Property not found",
+      });
+    }
+
+    return res.status(200).json({
+      status: "success",
+      message: "Property fetched successfully",
+      data: property,
+    });
+  } catch (error) {
+    console.error("Error in getPropertyById:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error fetching property",
+    });
+  }
+};
 /**
  * @desc Update property details
  * @route PUT /api/properties/:id
@@ -1715,6 +1807,8 @@ export default {
   createProperty,
   getAllProperties,
   getPropertyById,
+  getPropertyByIdUser,
+  getPropertyByIdBooking,
   updateProperty,
   deleteProperty,
   updateRoomDetails,

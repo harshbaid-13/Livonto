@@ -38,4 +38,14 @@ router.patch(
 );
 router.get("/:id/validity", isAuthenticated, bookingController.voucherValidity);
 
+// 🔐 Razorpay Payment Verification Route (frontend calls this after success)
+router.post("/verify", bookingController.verifyPayment);
+
+// 🔄 Razorpay Webhook Route (backend receives this directly from Razorpay)
+router.post(
+  "/webhooks/razorpay",
+  express.raw({ type: "application/json" }), // IMPORTANT: Use raw body parser
+  bookingController.handleRazorpayWebhook
+);
+
 export default router;
