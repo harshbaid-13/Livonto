@@ -1,0 +1,12 @@
+{
+  "name": "ui",
+  "version": "0.1.0",
+  "main": "./index.js",
+  "type": "module",
+  "author": "Harsh",
+  "license": "ISC",
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
