@@ -1,0 +1,277 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // directUrl = env("DIRECT_URL")
+}
+        
+enum user_role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+  PROPERTY_OWNER
+  USER
+}
+
+enum property_availability {
+  BOTH
+  BOYS
+  GIRLS
+}
+
+enum preferred_tenants {
+  ANYONE
+  STUDENTS
+  WORKING_PROFESSIONALS
+}
+
+enum food_availability {
+  NONE
+  VEGETARIAN
+  NON_VEGETARIAN
+  BOTH
+}
+
+enum property_status {
+  UNLISTED
+  AVAILABLE
+  OCCUPIED
+  PENDING_APPROVAL
+  REJECTED
+}
+
+enum occupancy_type {
+  SINGLE_SHARING
+  DOUBLE_SHARING
+  TRIPLE_SHARING
+  FOUR_SHARING
+  OTHERS
+}
+
+enum booking_status {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  CANCELLED
+}
+
+enum visit_status {
+  PENDING_APPROVAL
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  BOOKED
+  EXPIRED
+  DELAYED
+}
+
+enum property_image_type {
+  IMAGE
+  VIDEO
+}
+
+enum payment_status {
+  CREATED
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String?
+  username       String?
+  googleId       String? @unique
+  email          String?
+  password       String?
+  role           user_role @default(USER)
+  phone          String?
+  city           String?
+  address        String?
+  profileImage   String?
+  occupation     String?
+  gender         String?
+  referralCode   String?
+  referrals      Int      @default(0)
+  paidReferrals  Int      @default(0)
+  managerId      String?
+  manager        User?    @relation("UserManager", fields: [managerId], references: [id])
+  employees      User[]   @relation("UserManager")
+
+  ownedProperties   Property[] @relation("OwnedProperties")
+  managedProperties Property[] @relation("ManagedProperties")
+  reviews           Review[]
+  visitsAsUser      Visit[]    @relation("VisitUser")
+  visitsAsManager   Visit[]    @relation("VisitManager")
+  visitsAsEmployee  Visit[]    @relation("VisitEmployee")
+  bookings          Booking[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([email, role])
+}
+
+model Property {
+  id             String   @id @default(uuid())
+  name           String
+  description    String?
+  address        String?
+  city           String?
+  pinCode        String?
+  googleMapLocation String?
+  landmarks      String[]
+  latitude       Float?
+  longitude      Float?
+  depositAmount  String?
+  noticePeriod   Int? @default(0)
+  noticePeriodUnit String? @default("days")
+  availableFor   property_availability? @default(BOTH)
+  preferredTenants preferred_tenants? @default(ANYONE)
+  operatingSince String? @default("2025")
+  electricityCharges String?  @default("As per Usage")
+  foodAvailability food_availability? @default(NONE)
+  gateClosingTime String? @default("No Gate Closing time")
+  status         property_status? @default(UNLISTED)
+  totalBeds     Int?
+  totalAvailableBeds Int?
+
+  ownerId        String?
+  managerId      String?
+  owner          User?      @relation("OwnedProperties", fields: [ownerId], references: [id])
+  manager        User?      @relation("ManagedProperties", fields: [managerId], references: [id])
+
+  rooms          Room[]
+  images         PropertyImage[]
+  reviews        Review[]
+  visits         Visit[]
+  bookings       Booking[]
+  propertyAmenities String[]
+  propertyHouseRules String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Room {
+  id             String   @id @default(uuid())
+  name           String? @default("No name")
+  propertyId     String
+  occupancyType  occupancy_type?
+  numberOfBeds   Int?
+  rent           Decimal?        @db.Decimal
+  roomDimension  String?
+  numberOfRooms  Int?
+  numberOfAvailableRooms Int?
+  property       Property       @relation(fields: [propertyId], references: [id])
+  bookingRooms   BookingRoom[]
+  roomAmenities  String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model PropertyImage {
+  id             String   @id @default(uuid())
+  propertyId     String
+  url            String
+  title          String?
+  tag            String? 
+  description    String?
+  type           property_image_type
+  order          Int
+  property       Property  @relation(fields: [propertyId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Review {
+  id             String   @id @default(uuid())
+  propertyId     String
+  userId         String
+  rating         Int
+  review         String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  property       Property @relation(fields: [propertyId], references: [id])
+  user           User     @relation(fields: [userId], references: [id])
+}
+
+model Visit {
+  id             String   @id @default(uuid())
+  propertyId     String
+  userId         String
+  managerId      String?
+  employeeId     String?
+  scheduledAt   DateTime?
+  status         visit_status @default(PENDING_APPROVAL)
+  userFeedbacks     String[]    // Array of JSON strings
+  managerFeedbacks  String[]    // Array of JSON strings
+  employeeFeedbacks String[]    // Array of JSON strings
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime @updatedAt
+
+  property       Property     @relation(fields: [propertyId], references: [id])
+  user           User         @relation("VisitUser", fields: [userId], references: [id])
+  manager        User?        @relation("VisitManager", fields: [managerId], references: [id])
+  employee       User?        @relation("VisitEmployee", fields: [employeeId], references: [id])
+}
+
+model Booking {
+  id                String       @id @default(uuid())
+  propertyId        String
+  userId            String
+
+  // Razorpay Integration Fields
+  razorpayOrderId   String?      @unique // Order created during booking
+  razorpayPaymentId String?      // Filled after payment is done
+  razorpaySignature String?      // Used for verification
+  paymentStatus     payment_status @default(CREATED)
+  paidAt            DateTime?    // Timestamp when Razorpay payment succeeded
+  currency          String?      @default("INR")
+
+  // Financials
+  paymentAmount     Decimal      @db.Decimal
+  discountAmount    Decimal      @db.Decimal
+  paidAmount        Decimal      @db.Decimal
+  paymentTimestamp  DateTime     @default(now())
+  validity          DateTime?
+  status            booking_status
+
+  // Relations
+  property Property @relation(fields: [propertyId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+  bookingRooms   BookingRoom[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model BookingRoom {
+  bookingId      String
+  roomId         String
+  quantity       Int
+
+  booking        Booking @relation(fields: [bookingId], references: [id])
+  room           Room    @relation(fields: [roomId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@id([bookingId, roomId])
+}
+model Amenity {
+  id             String   @id @default(uuid())
+  name           String
+  description    String?
+  svgIcon        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model HouseRule {
+  id             String   @id @default(uuid())
+  rule           String
+  description    String?
+  svgIcon        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
